@@ -35,6 +35,7 @@ public class Producao {
     @Column(name = "lucro_estimado")
     private Double lucroEstimado;
 
+    @com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @Column(name = "data_producao", nullable = false)
     private LocalDateTime dataProducao;
 

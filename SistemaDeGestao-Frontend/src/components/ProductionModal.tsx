@@ -25,12 +25,7 @@ export default function ProductionModal({ isOpen, onClose }: ProductionModalProp
     const [dataProducao, setDataProducao] = useState('');
     const [observacao, setObservacao] = useState('');
 
-    // Results State
-    const [results, setResults] = useState<ProducaoResultado[]>([{
-        quantidade: 0,
-        unidadeMedida: 'UN',
-        observacoes: ''
-    }]);
+
 
     // Computed
     const selectedRecipe = recipes.find(r => r.id === Number(selectedRecipeId));
@@ -77,45 +72,25 @@ export default function ProductionModal({ isOpen, onClose }: ProductionModalProp
         setSelectedRecipeId('');
         setQuantidadeLotes(1);
         setObservacao('');
-        setResults([{ quantidade: 0, unidadeMedida: 'UN', observacoes: '' }]);
     };
 
-    const handleAddResult = () => {
-        setResults([...results, { quantidade: 0, unidadeMedida: 'UN', observacoes: '' }]);
-    };
 
-    const handleRemoveResult = (index: number) => {
-        setResults(results.filter((_, i) => i !== index));
-    };
-
-    const updateResult = (index: number, field: keyof ProducaoResultado, value: any) => {
-        const newResults = [...results];
-        if (field === 'produto') {
-            const prod = products.find(p => p.id === Number(value));
-            newResults[index].produto = prod ? { id: prod.id!, nome: prod.nome } : undefined;
-            // Auto complete unit if product selected
-            if (prod) newResults[index].unidadeMedida = prod.unidadeMedida;
-        } else {
-            (newResults[index] as any)[field] = value;
-        }
-        setResults(newResults);
-    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
 
         try {
-            // Filter out empty results
-            const validResults = results.filter(r => r.quantidade > 0);
+            const totalProduzido = selectedRecipe ? (selectedRecipe.quantidadePadraoProduzida * quantidadeLotes) : 0;
 
             await productionService.create({
                 receita: { id: Number(selectedRecipeId) } as Receita,
                 quantidadeLotes: quantidadeLotes,
-                dataProducao: new Date(dataProducao).toISOString(),
+                dataProducao: new Date(dataProducao).toISOString().slice(0, 19),
+                quantidadeProduzida: totalProduzido,
                 observacoes: observacao,
-                estoqueDescontado: false,
-                resultados: validResults
+                estoqueDescontado: false, // Será tratado no backend
+                resultados: []
             });
             alert('Produção registrada e estoque atualizado!');
             onClose();
@@ -185,89 +160,7 @@ export default function ProductionModal({ isOpen, onClose }: ProductionModalProp
                         </div>
                     </div>
 
-                    <div className="border-t border-gray-100 my-2"></div>
 
-                    {/* Results Section */}
-                    <div>
-                        <div className="flex justify-between items-center mb-2">
-                            <label className="block text-sm font-bold text-text-main">
-                                O que foi produzido? (Saídas)
-                            </label>
-                            <button
-                                type="button"
-                                onClick={handleAddResult}
-                                className="text-sm text-primary hover:text-primary-hover font-medium flex items-center gap-1"
-                            >
-                                <span className="material-symbols-outlined text-sm">add</span>
-                                Adicionar Saída
-                            </button>
-                        </div>
-
-                        <div className="flex flex-col gap-3">
-                            {results.map((res, index) => (
-                                <div key={index} className="flex flex-col md:flex-row gap-2 items-start md:items-center bg-gray-50 p-3 rounded-lg border border-gray-100">
-                                    <div className="flex-1 w-full">
-                                        <select
-                                            className="w-full h-10 px-3 rounded border border-gray-200 text-sm focus:border-primary outline-none"
-                                            value={res.produto?.id || ''}
-                                            onChange={(e) => updateResult(index, 'produto', e.target.value)}
-                                        >
-                                            <option value="">-- Apenas Registro (Sem Estoque) --</option>
-                                            <option disabled>-- Produtos Cadastrados --</option>
-                                            {products.map(p => (
-                                                <option key={p.id} value={p.id}>{p.nome}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="w-24">
-                                        <input
-                                            type="number"
-                                            placeholder="Qtd"
-                                            min="0"
-                                            step="0.001"
-                                            className="w-full h-10 px-3 rounded border border-gray-200 text-sm focus:border-primary outline-none"
-                                            value={res.quantidade}
-                                            onChange={(e) => updateResult(index, 'quantidade', Number(e.target.value))}
-                                        />
-                                    </div>
-                                    <div className="w-28">
-                                        <select
-                                            className="w-full h-10 px-3 rounded border border-gray-200 text-sm focus:border-primary outline-none"
-                                            value={res.unidadeMedida}
-                                            onChange={(e) => updateResult(index, 'unidadeMedida', e.target.value)}
-                                        >
-                                            <option value="UN">UN</option>
-                                            <option value="KG">KG</option>
-                                            <option value="G">G</option>
-                                            <option value="L">L</option>
-                                            <option value="ML">ML</option>
-                                        </select>
-                                    </div>
-                                    <div className="flex-1 w-full">
-                                        <input
-                                            type="text"
-                                            placeholder="Obs: (ex: Cortado em cubos)"
-                                            className="w-full h-10 px-3 rounded border border-gray-200 text-sm focus:border-primary outline-none"
-                                            value={res.observacoes}
-                                            onChange={(e) => updateResult(index, 'observacoes', e.target.value)}
-                                        />
-                                    </div>
-                                    {results.length > 1 && (
-                                        <button
-                                            type="button"
-                                            onClick={() => handleRemoveResult(index)}
-                                            className="text-red-500 hover:bg-red-50 p-1 rounded transition-colors"
-                                        >
-                                            <span className="material-symbols-outlined text-lg">delete</span>
-                                        </button>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                        <p className="text-xs text-gray-500 mt-2">
-                            * Se selecionar um Produto, o estoque dele será aumentado automaticamente.
-                        </p>
-                    </div>
 
                     {/* Date & Global Obs */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

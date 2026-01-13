@@ -8,6 +8,7 @@ import CodingTechnology.SistemaDeGestao.Produtos.service.ProductService;
 import CodingTechnology.SistemaDeGestao.producao.model.entities.Producao;
 import CodingTechnology.SistemaDeGestao.producao.model.entities.ProducaoResultado;
 import CodingTechnology.SistemaDeGestao.producao.repository.ProducaoRepository;
+import CodingTechnology.SistemaDeGestao.alerta.service.AlertaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ public class ProducaoService {
     private final ReceitaRepository receitaRepository;
     private final ProductService productService;
     private final CodingTechnology.SistemaDeGestao.Produtos.repository.ProductRepository productRepository;
+    private final AlertaService alertaService;
 
     // Registra uma nova produção e desconta automaticamente o estoque
     @Transactional
@@ -70,14 +72,29 @@ public class ProducaoService {
             if (produto != null && produto.getPrecoCompra() != null) {
                 double quantidadeConvertida = ingrediente.getUnidadeMedida()
                         .converterPara(produto.getUnidadeMedida(), ingrediente.getQuantidadeNecessaria());
-                custoPorLote += quantidadeConvertida * produto.getPrecoCompra();
+
+                // Calcular preço unitário real (mesma lógica de ReceitaService)
+                double precoUnitarioReal = produto.getPrecoCompra();
+                if (produto.getPesoPorUnidade() != null && produto.getPesoPorUnidade() > 0) {
+                    precoUnitarioReal = produto.getPrecoCompra() / produto.getPesoPorUnidade();
+                }
+
+                custoPorLote += quantidadeConvertida * precoUnitarioReal;
             }
         }
 
         double custoTotal = custoPorLote * producao.getQuantidadeLotes();
         producao.setCustoTotal(custoTotal);
 
-        producao.setLucroEstimado(0.0);
+        // Calcular lucro estimado baseado na receita
+        double receitaVenda = 0.0;
+        if (Boolean.TRUE.equals(receita.getEmReparticao()) && receita.getPrecoPorParte() != null
+                && receita.getQuantidadePartes() != null) {
+            receitaVenda = receita.getPrecoPorParte() * receita.getQuantidadePartes() * producao.getQuantidadeLotes();
+        } else if (receita.getPrecoVenda() != null) {
+            receitaVenda = receita.getPrecoVenda() * producao.getQuantidadeLotes();
+        }
+        producao.setLucroEstimado(receitaVenda - custoTotal);
     }
 
     // Calcula as quantidades necessárias e desconta do estoque
@@ -158,6 +175,39 @@ public class ProducaoService {
 
         for (Map.Entry<Long, Double> entry : quantidadesNecessarias.entrySet()) {
             productService.descontarEstoque(entry.getKey(), entry.getValue());
+        }
+
+        // Verificar estoque baixo após desconto
+        verificarEstoqueBaixoAposProducao(receita);
+    }
+
+    private void verificarEstoqueBaixoAposProducao(Receita receita) {
+        for (IngredienteDaReceita ingrediente : receita.getIngredientes()) {
+            var produto = productRepository.findById(ingrediente.getProduto().getId()).orElse(null);
+            if (produto == null)
+                continue;
+
+            double quantidadeNecessariaParaUmLote;
+            try {
+                quantidadeNecessariaParaUmLote = ingrediente.getUnidadeMedida()
+                        .converterPara(produto.getUnidadeMedida(), ingrediente.getQuantidadeNecessaria());
+            } catch (Exception e) {
+                quantidadeNecessariaParaUmLote = ingrediente.getQuantidadeNecessaria();
+            }
+
+            double estoqueAtual = produto.getQuantidadeAtual() != null ? produto.getQuantidadeAtual() : 0.0;
+
+            if (estoqueAtual < quantidadeNecessariaParaUmLote) {
+                String mensagem = String.format(
+                        "Ingrediente '%s' está acabando! Estoque atual: %.2f %s. Necessário para próxima produção da receita '%s': %.2f %s.",
+                        produto.getNome(),
+                        estoqueAtual,
+                        produto.getUnidadeMedida(),
+                        receita.getNome(),
+                        quantidadeNecessariaParaUmLote,
+                        produto.getUnidadeMedida());
+                alertaService.criarAlertaEstoqueBaixo(produto.getId(), produto.getNome(), mensagem);
+            }
         }
     }
 

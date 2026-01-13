@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { authService } from '@/services/auth';
+import { alertaService, Alerta } from '@/services/alerta.service';
 import { useRouter } from 'next/navigation';
 import { useTheme, themeOptions } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -26,6 +27,11 @@ export default function DashboardLayout({
     const [isRecipeModalOpen, setIsRecipeModalOpen] = useState(false);
     const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
+    // Estado para alertas/notificações
+    const [alertas, setAlertas] = useState<Alerta[]>([]);
+    const [alertasNaoLidos, setAlertasNaoLidos] = useState(0);
+    const [showAlertas, setShowAlertas] = useState(false);
+
     const router = useRouter();
     const { theme, setTheme } = useTheme();
     const { language, setLanguage, t } = useLanguage();
@@ -34,13 +40,14 @@ export default function DashboardLayout({
         // Check auth and role
         const checkAuth = async () => {
             try {
-                // Verify with backend me endpoint to be sure of role
-                // For now, simpler optimization: trust cookie or local storage if available, 
-                // but strictly we should fetch 'me'. 
-                // Assuming authService stores basic info. If not, we fetch.
                 const userDetails = await authService.getMe();
                 setIsAdmin(userDetails.authorities?.includes('ROLE_ADMIN') || false);
                 setUserInitial(userDetails.username.charAt(0).toUpperCase());
+
+                // Buscar alertas não lidos
+                const alertasData = await alertaService.listarNaoLidos();
+                setAlertas(alertasData);
+                setAlertasNaoLidos(alertasData.length);
             } catch (e) {
                 console.error("Auth check failed", e);
                 router.push('/login');
@@ -48,6 +55,16 @@ export default function DashboardLayout({
         };
         checkAuth();
     }, [router]);
+
+    const handleMarcarTodosLidos = async () => {
+        try {
+            await alertaService.marcarTodosComoLidos();
+            setAlertas([]);
+            setAlertasNaoLidos(0);
+        } catch (error) {
+            console.error("Erro ao marcar alertas como lidos", error);
+        }
+    };
 
     return (
         <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-background-light font-display text-text-main">
@@ -163,10 +180,61 @@ export default function DashboardLayout({
                                     )}
                                 </div>
 
-                                <button className="relative text-white/80 hover:text-white transition-colors p-1">
-                                    <span className="material-symbols-outlined">notifications</span>
-                                    <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500"></span>
-                                </button>
+                                {/* Notification Bell */}
+                                <div className="relative">
+                                    <button
+                                        onClick={() => setShowAlertas(!showAlertas)}
+                                        className="relative text-white/80 hover:text-white transition-colors p-1"
+                                    >
+                                        <span className="material-symbols-outlined">notifications</span>
+                                        {alertasNaoLidos > 0 && (
+                                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+                                                {alertasNaoLidos > 99 ? '99+' : alertasNaoLidos}
+                                            </span>
+                                        )}
+                                    </button>
+
+                                    {/* Dropdown de Alertas */}
+                                    {showAlertas && (
+                                        <div className="absolute right-0 mt-2 w-96 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-xl shadow-lg z-50 overflow-hidden">
+                                            <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900">
+                                                <span className="font-semibold text-gray-800 dark:text-gray-200">Notificações</span>
+                                                {alertas.length > 0 && (
+                                                    <button
+                                                        onClick={handleMarcarTodosLidos}
+                                                        className="text-xs text-blue-600 hover:underline"
+                                                    >
+                                                        Marcar todas como lidas
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <div className="max-h-64 overflow-y-auto">
+                                                {alertas.length === 0 ? (
+                                                    <div className="p-4 text-center text-gray-500 text-sm">
+                                                        <span className="material-symbols-outlined text-3xl text-gray-300 mb-2 block">notifications_off</span>
+                                                        Nenhuma notificação
+                                                    </div>
+                                                ) : (
+                                                    alertas.map((alerta) => (
+                                                        <div key={alerta.id} className="p-3 border-b border-gray-200 dark:border-zinc-700 last:border-b-0 hover:bg-gray-50 dark:hover:bg-zinc-700">
+                                                            <div className="flex items-start gap-2">
+                                                                <span className={`material-symbols-outlined text-lg ${alerta.tipo === 'ESTOQUE_BAIXO' ? 'text-orange-500' : 'text-red-500'}`}>
+                                                                    {alerta.tipo === 'ESTOQUE_BAIXO' ? 'warning' : 'error'}
+                                                                </span>
+                                                                <div className="flex-1">
+                                                                    <p className="text-sm text-gray-800 dark:text-gray-200">{alerta.mensagem}</p>
+                                                                    <p className="text-xs text-gray-500 mt-1">
+                                                                        {new Date(alerta.dataHora).toLocaleString('pt-BR')}
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
                                 <div className="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold border-2 border-white/20 cursor-pointer hover:border-white transition-colors">
                                     {userInitial}
                                 </div>

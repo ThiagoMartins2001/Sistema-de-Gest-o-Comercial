@@ -13,28 +13,23 @@ export default function DashboardPage() {
         totalStockValue: 0,
         totalRecipes: 0,
         totalProductions: 0,
-        totalUsers: 0
+        totalUsers: 0,
+        custoTotalProducoes: 0,
+        receitaTotalVendas: 0,
+        lucroTotalEstimado: 0,
+        temReparticao: false,
+        totalPorcoes: 0,
+        precoPorPorcao: 0,
+        alertasNaoLidos: 0
     });
     const [loading, setLoading] = useState(true);
     const [isAdmin, setIsAdmin] = useState(false);
 
-    const [financials, setFinancials] = useState({
-        totalProfit: 0,
-        totalCost: 0,
-        productionCount: 0,
-        avgProfitPerProduction: 0
-    });
-
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [statsData, financialData] = await Promise.all([
-                    dashboardService.getStats(),
-                    dashboardService.getFinancials()
-                ]);
-
+                const statsData = await dashboardService.getStats();
                 setStats(statsData);
-                setFinancials(financialData);
 
                 // Check admin status for Users card
                 const userDetails = await authService.getMe();
@@ -116,7 +111,7 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Financial Summary */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className={`grid grid-cols-1 ${stats.temReparticao ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-6`}>
                     <div className="bg-surface-white p-6 rounded-xl border border-border-light shadow-sm">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 rounded-lg bg-green-50 text-green-600">
@@ -124,16 +119,16 @@ export default function DashboardPage() {
                             </div>
                             <span className="text-text-secondary font-medium">Lucro Total Estimado</span>
                         </div>
-                        <div className="text-2xl font-bold text-text-main">{formatCurrency(financials.totalProfit)}</div>
+                        <div className="text-2xl font-bold text-text-main">{formatCurrency(stats.lucroTotalEstimado)}</div>
                     </div>
                     <div className="bg-surface-white p-6 rounded-xl border border-border-light shadow-sm">
                         <div className="flex items-center gap-3 mb-2">
                             <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
-                                <span className="material-symbols-outlined">trending_up</span>
+                                <span className="material-symbols-outlined">storefront</span>
                             </div>
-                            <span className="text-text-secondary font-medium">Média de Lucro / Produção</span>
+                            <span className="text-text-secondary font-medium">Receita Total de Vendas</span>
                         </div>
-                        <div className="text-2xl font-bold text-text-main">{formatCurrency(financials.avgProfitPerProduction)}</div>
+                        <div className="text-2xl font-bold text-text-main">{formatCurrency(stats.receitaTotalVendas)}</div>
                     </div>
                     <div className="bg-surface-white p-6 rounded-xl border border-border-light shadow-sm">
                         <div className="flex items-center gap-3 mb-2">
@@ -142,8 +137,20 @@ export default function DashboardPage() {
                             </div>
                             <span className="text-text-secondary font-medium">Custo Total Produção</span>
                         </div>
-                        <div className="text-2xl font-bold text-text-main">{formatCurrency(financials.totalCost)}</div>
+                        <div className="text-2xl font-bold text-text-main">{formatCurrency(stats.custoTotalProducoes)}</div>
                     </div>
+                    {stats.temReparticao && (
+                        <div className="bg-surface-white p-6 rounded-xl border border-border-light shadow-sm">
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
+                                    <span className="material-symbols-outlined">cut</span>
+                                </div>
+                                <span className="text-text-secondary font-medium">Receita por Porção</span>
+                            </div>
+                            <div className="text-2xl font-bold text-text-main">{formatCurrency(stats.precoPorPorcao)}</div>
+                            <p className="text-xs text-text-secondary mt-1">{stats.totalPorcoes} porções vendidas</p>
+                        </div>
+                    )}
                 </div>
 
                 {/* Management Grid */}
@@ -198,3 +205,4 @@ export default function DashboardPage() {
         </main>
     );
 }
+

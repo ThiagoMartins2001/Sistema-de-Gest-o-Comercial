@@ -11,4 +11,17 @@ public class DashboardStatsDTO {
     private long totalRecipes;
     private long totalProductions;
     private long totalUsers;
+
+    // Campos financeiros de produção
+    private double custoTotalProducoes;
+    private double receitaTotalVendas;
+    private double lucroTotalEstimado;
+
+    // Campos de repartição (porções)
+    private boolean temReparticao;
+    private int totalPorcoes;
+    private double precoPorPorcao; // Preço médio por porção
+
+    // Contagem de alertas não lidos
+    private long alertasNaoLidos;
 }
