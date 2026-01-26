@@ -18,7 +18,8 @@ export default function DashboardLayout({
     children: React.ReactNode;
 }) {
     const [isAdmin, setIsAdmin] = useState(false);
-    const [userInitial, setUserInitial] = useState('U');
+    const [userName, setUserName] = useState('Usuário');
+    const [userAvatar, setUserAvatar] = useState<string | null>(null);
     const [showLangMenu, setShowLangMenu] = useState(false);
     const [showThemeMenu, setShowThemeMenu] = useState(false);
 
@@ -42,7 +43,8 @@ export default function DashboardLayout({
             try {
                 const userDetails = await authService.getMe();
                 setIsAdmin(userDetails.authorities?.includes('ROLE_ADMIN') || false);
-                setUserInitial(userDetails.username.charAt(0).toUpperCase());
+                setUserName(userDetails.nome || userDetails.username || 'Usuário');
+                setUserAvatar(userDetails.avatarUrl || null);
 
                 // Buscar alertas não lidos
                 const alertasData = await alertaService.listarNaoLidos();
@@ -67,212 +69,229 @@ export default function DashboardLayout({
     };
 
     return (
-        <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-background-light font-display text-text-main">
-            {/* Header / Navigation */}
-            <header className="bg-inventory-bg shadow-lg z-50">
-                <div className="layout-container flex w-full flex-col">
-                    <div className="flex items-center justify-between whitespace-nowrap px-6 py-4 lg:px-10">
-                        <div className="flex items-center gap-8">
-                            <Link href="/dashboard" className="flex items-center gap-3 text-white group">
-                                <div className="flex items-center justify-center rounded bg-white/10 p-2 group-hover:bg-white/20 transition-colors">
-                                    <span className="material-symbols-outlined text-white text-2xl">inventory_2</span>
-                                </div>
-                                <h2 className="text-white text-xl font-bold leading-tight tracking-[-0.015em]">Gestão Inteligente</h2>
-                            </Link>
-                            {/* Desktop Navigation */}
-                            <nav className="hidden md:flex items-center gap-1">
-                                {/* Changed from Link to Button to open Modal */}
-                                <button
-                                    onClick={() => setIsProductModalOpen(true)}
-                                    className="text-white/80 hover:text-white hover:bg-white/10 px-4 py-2 rounded-lg text-sm font-medium leading-normal transition-all"
-                                >
-                                    Produtos
-                                </button>
-                                <button
-                                    onClick={() => setIsRecipeModalOpen(true)}
-                                    className="text-white/80 hover:text-white hover:bg-white/10 px-4 py-2 rounded-lg text-sm font-medium leading-normal transition-all"
-                                >
-                                    Receitas
-                                </button>
-                                <button
-                                    onClick={() => setIsProductionModalOpen(true)}
-                                    className="text-white/80 hover:text-white hover:bg-white/10 px-4 py-2 rounded-lg text-sm font-medium leading-normal transition-all"
-                                >
-                                    Produção
-                                </button>
-                                {isAdmin && (
-                                    <Link href="/dashboard/users" className="text-white/80 hover:text-white hover:bg-white/10 px-4 py-2 rounded-lg text-sm font-medium leading-normal transition-all">
-                                        Usuários
-                                    </Link>
-                                )}
-                            </nav>
-                        </div>
-                        <div className="flex flex-1 justify-end gap-6 items-center">
-                            <div className="hidden md:flex flex-col min-w-40 !h-10 max-w-64">
-                                <div className="flex w-full flex-1 items-stretch rounded-lg h-full bg-white/10 border border-white/20 focus-within:border-white/50 transition-colors">
-                                    <div className="text-white/70 flex items-center justify-center pl-4 rounded-l-lg border-r-0">
-                                        <span className="material-symbols-outlined text-[20px]">search</span>
-                                    </div>
-                                    <input
-                                        className="flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-white placeholder:text-white/60 focus:outline-none focus:ring-0 border-none bg-transparent h-full px-4 rounded-l-none border-l-0 pl-2 text-sm font-normal leading-normal"
-                                        placeholder="Buscar..."
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-4">
-                                {/* Theme Switcher - Dropdown */}
-                                <div className="relative">
-                                    <button
-                                        onClick={() => setShowThemeMenu(!showThemeMenu)}
-                                        className="flex items-center gap-1 px-2 py-1 rounded hover:bg-white/10 transition-colors"
-                                        title="Tema"
-                                    >
-                                        <span className="material-symbols-outlined text-white/80 text-[20px]">
-                                            {themeOptions.find(opt => opt.value === theme)?.icon || 'light_mode'}
-                                        </span>
-                                        <span className="material-symbols-outlined text-white/80 text-[16px]">expand_more</span>
-                                    </button>
-                                    {showThemeMenu && (
-                                        <div className="absolute right-0 top-full mt-2 bg-white dark:bg-zinc-800 rounded-lg shadow-xl border border-gray-200 dark:border-zinc-700 py-1 min-w-[160px] z-50">
-                                            {themeOptions.map((opt) => (
-                                                <button
-                                                    key={opt.value}
-                                                    onClick={() => { setTheme(opt.value); setShowThemeMenu(false); }}
-                                                    className={`flex items-center gap-3 w-full px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-zinc-700 ${theme === opt.value ? 'bg-blue-50 dark:bg-blue-900/30' : ''}`}
-                                                >
-                                                    <span className="material-symbols-outlined text-[18px] text-gray-600 dark:text-gray-300">{opt.icon}</span>
-                                                    <span className="text-gray-800 dark:text-gray-200">{opt.label}</span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Language Switcher - Dropdown */}
-                                <div className="relative">
-                                    <button
-                                        onClick={() => setShowLangMenu(!showLangMenu)}
-                                        className="flex items-center gap-1 px-2 py-1 rounded hover:bg-white/10 transition-colors"
-                                        title="Idioma"
-                                    >
-                                        <img
-                                            src={language === 'pt' ? 'https://flagcdn.com/br.svg' : language === 'en' ? 'https://flagcdn.com/us.svg' : 'https://flagcdn.com/es.svg'}
-                                            alt={language.toUpperCase()}
-                                            className="w-6 h-4 rounded-sm object-cover"
-                                        />
-                                        <span className="material-symbols-outlined text-white/80 text-[16px]">expand_more</span>
-                                    </button>
-                                    {showLangMenu && (
-                                        <div className="absolute right-0 top-full mt-2 bg-white dark:bg-zinc-800 rounded-lg shadow-xl border border-gray-200 dark:border-zinc-700 py-1 min-w-[140px] z-50">
-                                            <button onClick={() => { setLanguage('pt'); setShowLangMenu(false); }} className={`flex items-center gap-3 w-full px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-zinc-700 ${language === 'pt' ? 'bg-blue-50 dark:bg-blue-900/30' : ''}`}>
-                                                <img src="https://flagcdn.com/br.svg" alt="BR" className="w-5 h-3.5 rounded-sm object-cover" />
-                                                <span className="text-gray-800 dark:text-gray-200">Português</span>
-                                            </button>
-                                            <button onClick={() => { setLanguage('en'); setShowLangMenu(false); }} className={`flex items-center gap-3 w-full px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-zinc-700 ${language === 'en' ? 'bg-blue-50 dark:bg-blue-900/30' : ''}`}>
-                                                <img src="https://flagcdn.com/us.svg" alt="US" className="w-5 h-3.5 rounded-sm object-cover" />
-                                                <span className="text-gray-800 dark:text-gray-200">English</span>
-                                            </button>
-                                            <button onClick={() => { setLanguage('es'); setShowLangMenu(false); }} className={`flex items-center gap-3 w-full px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-zinc-700 ${language === 'es' ? 'bg-blue-50 dark:bg-blue-900/30' : ''}`}>
-                                                <img src="https://flagcdn.com/es.svg" alt="ES" className="w-5 h-3.5 rounded-sm object-cover" />
-                                                <span className="text-gray-800 dark:text-gray-200">Español</span>
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Notification Bell */}
-                                <div className="relative">
-                                    <button
-                                        onClick={() => setShowAlertas(!showAlertas)}
-                                        className="relative text-white/80 hover:text-white transition-colors p-1"
-                                    >
-                                        <span className="material-symbols-outlined">notifications</span>
-                                        {alertasNaoLidos > 0 && (
-                                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
-                                                {alertasNaoLidos > 99 ? '99+' : alertasNaoLidos}
-                                            </span>
-                                        )}
-                                    </button>
-
-                                    {/* Dropdown de Alertas */}
-                                    {showAlertas && (
-                                        <div className="absolute right-0 mt-2 w-96 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-xl shadow-lg z-50 overflow-hidden">
-                                            <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-900">
-                                                <span className="font-semibold text-gray-800 dark:text-gray-200">Notificações</span>
-                                                {alertas.length > 0 && (
-                                                    <button
-                                                        onClick={handleMarcarTodosLidos}
-                                                        className="text-xs text-blue-600 hover:underline"
-                                                    >
-                                                        Marcar todas como lidas
-                                                    </button>
-                                                )}
-                                            </div>
-                                            <div className="max-h-64 overflow-y-auto">
-                                                {alertas.length === 0 ? (
-                                                    <div className="p-4 text-center text-gray-500 text-sm">
-                                                        <span className="material-symbols-outlined text-3xl text-gray-300 mb-2 block">notifications_off</span>
-                                                        Nenhuma notificação
-                                                    </div>
-                                                ) : (
-                                                    alertas.map((alerta) => (
-                                                        <div key={alerta.id} className="p-3 border-b border-gray-200 dark:border-zinc-700 last:border-b-0 hover:bg-gray-50 dark:hover:bg-zinc-700">
-                                                            <div className="flex items-start gap-2">
-                                                                <span className={`material-symbols-outlined text-lg ${alerta.tipo === 'ESTOQUE_BAIXO' ? 'text-orange-500' : 'text-red-500'}`}>
-                                                                    {alerta.tipo === 'ESTOQUE_BAIXO' ? 'warning' : 'error'}
-                                                                </span>
-                                                                <div className="flex-1">
-                                                                    <p className="text-sm text-gray-800 dark:text-gray-200">{alerta.mensagem}</p>
-                                                                    <p className="text-xs text-gray-500 mt-1">
-                                                                        {new Date(alerta.dataHora).toLocaleString('pt-BR')}
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    ))
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold border-2 border-white/20 cursor-pointer hover:border-white transition-colors">
-                                    {userInitial}
-                                </div>
-                            </div>
-                        </div>
+        <div className="flex h-screen w-full bg-background font-display overflow-hidden">
+            {/* Sidebar Desktop */}
+            <aside className="hidden md:flex flex-col w-64 bg-inventory-bg text-white shadow-xl z-20 transition-all duration-300">
+                <div className="p-6 flex items-center gap-3">
+                    <div className="flex items-center justify-center rounded-xl bg-primary/20 p-2">
+                        <span className="material-symbols-outlined text-primary text-3xl">inventory_2</span>
                     </div>
-                    {/* Mobile Navigation */}
-                    <div className="md:hidden flex px-6 pb-4 gap-2 overflow-x-auto scrollbar-hide">
-                        {/* Changed from Link to Button to open Modal */}
-                        <button
-                            onClick={() => setIsProductModalOpen(true)}
-                            className="text-white bg-white/10 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap"
-                        >
-                            Produtos
-                        </button>
-                        <button
-                            onClick={() => setIsRecipeModalOpen(true)}
-                            className="text-white/70 hover:text-white px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap"
-                        >
-                            Receitas
-                        </button>
-                        <button
-                            onClick={() => setIsProductionModalOpen(true)}
-                            className="text-white/70 hover:text-white px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap"
-                        >
-                            Produção
-                        </button>
-                        {isAdmin && (
-                            <Link href="/dashboard/users" className="text-white/70 hover:text-white px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">
-                                Usuários
-                            </Link>
-                        )}
+                    <div>
+                        <h2 className="text-white text-lg font-bold leading-tight tracking-tight">Gestão</h2>
+                        <h2 className="text-white/50 text-xs font-medium tracking-widest uppercase">Inteligente</h2>
                     </div>
                 </div>
-            </header>
 
-            {/* Main Content Rendered Here */}
-            {children}
+                <nav className="flex-1 flex flex-col gap-2 px-4 py-4 overflow-y-auto custom-scrollbar">
+                    <p className="px-4 text-xs font-semibold text-white/30 uppercase tracking-wider mb-2">Menu Principal</p>
+
+                    <Link href="/dashboard" className="flex items-center gap-3 px-4 py-3 rounded-xl text-white hover:bg-white/10 transition-colors group">
+                        <span className="material-symbols-outlined text-white/70 group-hover:text-white transition-colors">dashboard</span>
+                        <span className="font-medium">Dashboard</span>
+                    </Link>
+
+                    <button onClick={() => setIsProductModalOpen(true)} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                        <span className="material-symbols-outlined">inventory_2</span>
+                        <span className="font-medium">Produtos</span>
+                    </button>
+
+                    <button onClick={() => setIsRecipeModalOpen(true)} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                        <span className="material-symbols-outlined">menu_book</span>
+                        <span className="font-medium">Receitas</span>
+                    </button>
+
+                    <button onClick={() => setIsProductionModalOpen(true)} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                        <span className="material-symbols-outlined">precision_manufacturing</span>
+                        <span className="font-medium">Produção</span>
+                    </button>
+
+                    {isAdmin && (
+                        <>
+                            <p className="px-4 text-xs font-semibold text-white/30 uppercase tracking-wider mt-4 mb-2">Administração</p>
+                            <Link href="/dashboard/users" className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all">
+                                <span className="material-symbols-outlined">group</span>
+                                <span className="font-medium">Usuários</span>
+                            </Link>
+                        </>
+                    )}
+                </nav>
+
+                <div className="p-4 mt-auto">
+                    <div className="bg-white/5 rounded-2xl p-4 flex items-center gap-3 border border-white/10">
+                        {userAvatar ? (
+                            <img
+                                src={userAvatar}
+                                alt={userName}
+                                className="h-10 w-10 rounded-full object-cover shadow-lg"
+                                referrerPolicy="no-referrer"
+                            />
+                        ) : (
+                            <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-white font-bold shadow-lg">
+                                {userName.charAt(0).toUpperCase()}
+                            </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-white truncate">{userName}</p>
+                            <p className="text-xs text-white/50 truncate">Online</p>
+                        </div>
+                        <button
+                            onClick={() => authService.logout()}
+                            className="text-white/50 hover:text-red-400 transition-colors"
+                            title="Sair"
+                        >
+                            <span className="material-symbols-outlined">logout</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            {/* Main Content Area */}
+            <div className="flex-1 flex flex-col min-w-0 bg-background relative">
+                {/* Header */}
+                <header className="h-20 flex items-center justify-between px-6 md:px-8 bg-surface-white/80 backdrop-blur-md sticky top-0 z-10 border-b border-border-light">
+                    {/* Buscador */}
+                    <div className="flex-1 max-w-lg hidden md:block">
+                        <div className="relative group">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-text-secondary group-focus-within:text-primary transition-colors">search</span>
+                            <input
+                                type="text"
+                                placeholder="Pesquisar..."
+                                className="w-full pl-12 pr-4 py-2.5 rounded-full bg-bg-light border border-border-light focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none text-sm text-text-main placeholder:text-text-secondary/50"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Mobile Menu Button */}
+                    <button className="md:hidden p-2 text-text-main">
+                        <span className="material-symbols-outlined">menu</span>
+                    </button>
+
+                    {/* Actions */}
+                    <div className="flex items-center gap-3 md:gap-5">
+                        {/* Theme Switcher */}
+                        <div className="relative">
+                            <button
+                                onClick={() => setShowThemeMenu(!showThemeMenu)}
+                                className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-bg-light transition-colors text-text-secondary hover:text-primary"
+                                title="Tema"
+                            >
+                                <span className="material-symbols-outlined">
+                                    {themeOptions.find(opt => opt.value === theme)?.icon || 'light_mode'}
+                                </span>
+                            </button>
+                            {showThemeMenu && (
+                                <div className="absolute right-0 top-full mt-2 bg-surface-white rounded-xl shadow-xl border border-border-light py-2 min-w-[160px] z-50 animate-explosion origin-top-right">
+                                    {themeOptions.map((opt) => (
+                                        <button
+                                            key={opt.value}
+                                            onClick={() => { setTheme(opt.value); setShowThemeMenu(false); }}
+                                            className={`flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-bg-light ${theme === opt.value ? 'text-primary bg-primary/5 font-medium' : 'text-text-main'}`}
+                                        >
+                                            <span className="material-symbols-outlined text-[18px]">{opt.icon}</span>
+                                            <span>{opt.label}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Language Switcher */}
+                        <div className="relative">
+                            <button
+                                onClick={() => setShowLangMenu(!showLangMenu)}
+                                className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-bg-light transition-colors"
+                            >
+                                <img
+                                    src={language === 'pt' ? 'https://flagcdn.com/br.svg' : language === 'en' ? 'https://flagcdn.com/us.svg' : 'https://flagcdn.com/es.svg'}
+                                    alt={language.toUpperCase()}
+                                    className="w-6 h-6 rounded-full object-cover border border-border-light shadow-sm"
+                                />
+                            </button>
+                            {showLangMenu && (
+                                <div className="absolute right-0 top-full mt-2 bg-surface-white rounded-xl shadow-xl border border-border-light py-2 min-w-[160px] z-50 animate-explosion origin-top-right">
+                                    <button onClick={() => { setLanguage('pt'); setShowLangMenu(false); }} className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-bg-light text-text-main">
+                                        <img src="https://flagcdn.com/br.svg" alt="BR" className="w-5 h-5 rounded-full object-cover" />
+                                        <span>Português</span>
+                                    </button>
+                                    <button onClick={() => { setLanguage('en'); setShowLangMenu(false); }} className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-bg-light text-text-main">
+                                        <img src="https://flagcdn.com/us.svg" alt="US" className="w-5 h-5 rounded-full object-cover" />
+                                        <span>English</span>
+                                    </button>
+                                    <button onClick={() => { setLanguage('es'); setShowLangMenu(false); }} className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-bg-light text-text-main">
+                                        <img src="https://flagcdn.com/es.svg" alt="ES" className="w-5 h-5 rounded-full object-cover" />
+                                        <span>Español</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Notification Bell */}
+                        <div className="relative">
+                            <button
+                                onClick={() => setShowAlertas(!showAlertas)}
+                                className="relative flex items-center justify-center w-10 h-10 rounded-full hover:bg-bg-light transition-colors text-text-secondary hover:text-primary"
+                            >
+                                <span className="material-symbols-outlined">notifications</span>
+                                {alertasNaoLidos > 0 && (
+                                    <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-surface-white"></span>
+                                )}
+                            </button>
+
+                            {/* Dropdown de Alertas */}
+                            {showAlertas && (
+                                <div className="absolute right-0 mt-3 w-96 bg-surface-white border border-border-light rounded-2xl shadow-2xl z-50 overflow-hidden animate-explosion origin-top-right">
+                                    <div className="flex justify-between items-center px-5 py-4 border-b border-border-light bg-bg-light/50">
+                                        <span className="font-bold text-text-main">Notificações</span>
+                                        {alertas.length > 0 && (
+                                            <button
+                                                onClick={handleMarcarTodosLidos}
+                                                className="text-xs font-semibold text-primary hover:text-primary-hover hover:underline uppercase tracking-wide"
+                                            >
+                                                Marcar lidas
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="max-h-[20rem] overflow-y-auto custom-scrollbar">
+                                        {alertas.length === 0 ? (
+                                            <div className="p-8 text-center flex flex-col items-center text-text-secondary">
+                                                <div className="w-12 h-12 bg-bg-light rounded-full flex items-center justify-center mb-3">
+                                                    <span className="material-symbols-outlined text-2xl text-text-secondary/50">notifications_off</span>
+                                                </div>
+                                                <p className="text-sm font-medium">Tudo limpo por aqui!</p>
+                                            </div>
+                                        ) : (
+                                            alertas.map((alerta) => (
+                                                <div key={alerta.id} className="p-4 border-b border-border-light last:border-b-0 hover:bg-bg-light/50 transition-colors cursor-pointer group">
+                                                    <div className="flex items-start gap-3">
+                                                        <div className={`mt-0.5 p-2 rounded-full shrink-0 ${alerta.tipo === 'ESTOQUE_BAIXO' ? 'bg-orange-100 text-orange-600' : 'bg-red-100 text-red-600'}`}>
+                                                            <span className="material-symbols-outlined text-lg">
+                                                                {alerta.tipo === 'ESTOQUE_BAIXO' ? 'inventory_2' : 'error'}
+                                                            </span>
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <p className="text-sm font-medium text-text-main leading-snug group-hover:text-primary transition-colors">{alerta.mensagem}</p>
+                                                            <p className="text-xs text-text-secondary mt-1.5 flex items-center gap-1">
+                                                                <span className="material-symbols-outlined text-[10px]">schedule</span>
+                                                                {new Date(alerta.dataHora).toLocaleString('pt-BR')}
+                                                            </p>
+                                                        </div>
+                                                        <div className="w-2 h-2 rounded-full bg-primary mt-2"></div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </header>
+
+                {/* Content Scroll Area */}
+                <main className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar">
+                    {children}
+                </main>
+            </div>
 
             {/* Product Modal */}
             <ProductModal

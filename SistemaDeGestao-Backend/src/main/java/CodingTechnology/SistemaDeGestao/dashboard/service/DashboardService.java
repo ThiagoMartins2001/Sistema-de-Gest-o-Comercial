@@ -8,6 +8,8 @@ import CodingTechnology.SistemaDeGestao.receita.model.entities.Receita;
 import CodingTechnology.SistemaDeGestao.receita.repository.ReceitaRepository;
 import CodingTechnology.SistemaDeGestao.user.repository.UserRepository;
 import CodingTechnology.SistemaDeGestao.alerta.repository.AlertaRepository;
+import CodingTechnology.SistemaDeGestao.auth.service.AuthenticatedUserService;
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
 import CodingTechnology.SistemaDeGestao.dashboard.DTO.DashboardStatsDTO;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
@@ -21,22 +23,24 @@ public class DashboardService {
         private final ProducaoRepository producaoRepository;
         private final UserRepository userRepository;
         private final AlertaRepository alertaRepository;
+        private final AuthenticatedUserService authenticatedUserService;
 
         public DashboardStatsDTO getStats() {
-                List<Product> products = productRepository.findAll();
+                User currentUser = authenticatedUserService.getCurrentUser();
+
+                List<Product> products = productRepository.findAllByUser(currentUser);
                 long totalProducts = products.size();
                 double totalStockValue = products.stream()
                                 .mapToDouble(p -> (p.getQuantidadeAtual() != null ? p.getQuantidadeAtual() : 0) *
                                                 (p.getPrecoCompra() != null ? p.getPrecoCompra() : 0))
                                 .sum();
 
-                long totalRecipes = receitaRepository.count();
-                long totalProductions = producaoRepository.count();
+                long totalRecipes = receitaRepository.findAllByUser(currentUser).size();
+                long totalProductions = producaoRepository.findAllByUser(currentUser).size();
                 long totalUsers = userRepository.count();
-                long alertasNaoLidos = alertaRepository.countByLidoFalse();
+                long alertasNaoLidos = alertaRepository.countByUserAndLidoFalse(currentUser);
 
-                // Calcular totais financeiros das produções
-                List<Producao> producoes = producaoRepository.findAll();
+                List<Producao> producoes = producaoRepository.findAllByUser(currentUser);
                 double custoTotalProducoes = 0.0;
                 double receitaTotalVendas = 0.0;
                 boolean temReparticao = false;
@@ -53,25 +57,21 @@ public class DashboardService {
                         if (receita != null && producao.getQuantidadeLotes() != null) {
                                 int lotes = producao.getQuantidadeLotes();
 
-                                // Se tem repartição, usar precoPorParte * quantidadePartes * lotes
                                 if (Boolean.TRUE.equals(receita.getEmReparticao()) && receita.getPrecoPorParte() != null
                                                 && receita.getQuantidadePartes() != null) {
                                         temReparticao = true;
                                         int porcoesDestaProducao = receita.getQuantidadePartes() * lotes;
                                         totalPorcoes += porcoesDestaProducao;
                                         receitaTotalVendas += receita.getPrecoPorParte() * porcoesDestaProducao;
-                                        // Acumular preço por porção para média
                                         somaPrecoPorPorcao += receita.getPrecoPorParte();
                                         qtdReceitasComReparticao++;
                                 } else if (receita.getPrecoVenda() != null) {
-                                        // Preço de venda normal * lotes
                                         receitaTotalVendas += receita.getPrecoVenda() * lotes;
                                 }
                         }
                 }
 
                 double lucroTotalEstimado = receitaTotalVendas - custoTotalProducoes;
-                // Preço médio por porção (se houver repartição)
                 double precoPorPorcao = qtdReceitasComReparticao > 0 ? somaPrecoPorPorcao / qtdReceitasComReparticao
                                 : 0.0;
 

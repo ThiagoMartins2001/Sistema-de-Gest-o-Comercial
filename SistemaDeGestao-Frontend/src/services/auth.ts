@@ -1,4 +1,5 @@
 import api from './api';
+import Cookies from 'js-cookie';
 
 export const authService = {
     login: async (username: string, password: string): Promise<{ token: string }> => {
@@ -12,6 +13,8 @@ export const authService = {
     },
 
     logout: () => {
-        // Implement logout logic if needed (e.g., calling backend blacklist)
+        Cookies.remove('token');
+        window.location.href = '/login';
     }
 };
+

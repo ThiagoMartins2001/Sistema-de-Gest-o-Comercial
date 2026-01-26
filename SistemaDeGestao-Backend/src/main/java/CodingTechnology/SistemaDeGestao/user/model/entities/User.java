@@ -14,10 +14,16 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 
 @Entity
 @Table(name = "users")
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class User implements UserDetails {
 
     @Id
@@ -27,12 +33,30 @@ public class User implements UserDetails {
     @Column(name = "username", nullable = false, unique = true)
     private String username;
 
-    @Column(nullable = false)
+    @Column(nullable = true) // Nullable para usuários OAuth
     @com.fasterxml.jackson.annotation.JsonIgnore
     private String password;
 
     @Column(nullable = false)
-    private String role;
+    @Builder.Default
+    private String role = "USER";
+
+    // Campos OAuth2
+    @Column(unique = true)
+    private String email;
+
+    @Column(name = "google_id", unique = true)
+    private String googleId;
+
+    @Column
+    private String nome;
+
+    @Column(name = "avatar_url")
+    private String avatarUrl;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private String provider = "LOCAL"; // "LOCAL" ou "GOOGLE"
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

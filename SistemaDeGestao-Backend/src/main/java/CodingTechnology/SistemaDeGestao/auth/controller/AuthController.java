@@ -16,12 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import CodingTechnology.SistemaDeGestao.auth.DTO.AuthRequest;
 import CodingTechnology.SistemaDeGestao.auth.service.JwtService;
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
+import CodingTechnology.SistemaDeGestao.user.repository.UserRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -34,9 +37,11 @@ public class AuthController {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired
+    private UserRepository userRepository;
+
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
-    // Autentica usuário e retorna token JWT
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> authenticateAndGetToken(@RequestBody AuthRequest authRequest) {
         log.debug("Login attempt for username={}", authRequest.getUsername());
@@ -57,32 +62,42 @@ public class AuthController {
         }
     }
 
-    // Retorna informações do usuário autenticado
     @GetMapping("/me")
     public ResponseEntity<Map<String, Object>> getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        
+
         Map<String, Object> response = new HashMap<>();
-        
-        if (authentication != null && authentication.isAuthenticated()) {
+
+        // Verificar se não é usuário anônimo
+        if (authentication != null && authentication.isAuthenticated()
+                && !"anonymousUser".equals(authentication.getPrincipal())) {
+            String username = authentication.getName();
+
+            // Buscar usuário no banco para obter nome e avatar
+            Optional<User> userOpt = userRepository.findByUsername(username)
+                    .or(() -> userRepository.findByEmail(username));
+
             response.put("authenticated", true);
-            response.put("username", authentication.getName());
+            response.put("username", username);
             response.put("authorities", authentication.getAuthorities().stream()
                     .map(GrantedAuthority::getAuthority)
                     .collect(Collectors.toList()));
-            response.put("principal", authentication.getPrincipal().getClass().getSimpleName());
-            
-            if (authentication.getPrincipal() instanceof UserDetails) {
-                UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-                response.put("userDetailsAuthorities", userDetails.getAuthorities().stream()
-                        .map(GrantedAuthority::getAuthority)
-                        .collect(Collectors.toList()));
+
+            if (userOpt.isPresent()) {
+                User user = userOpt.get();
+                response.put("nome", user.getNome() != null ? user.getNome() : username);
+                response.put("avatarUrl", user.getAvatarUrl());
+                response.put("email", user.getEmail());
+                response.put("provider", user.getProvider());
+            } else {
+                response.put("nome", username);
+                response.put("avatarUrl", null);
             }
         } else {
             response.put("authenticated", false);
             response.put("message", "No authentication found");
         }
-        
+
         return ResponseEntity.ok(response);
     }
 }

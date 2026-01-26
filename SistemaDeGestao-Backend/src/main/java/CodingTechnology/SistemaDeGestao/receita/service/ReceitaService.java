@@ -6,6 +6,8 @@ import CodingTechnology.SistemaDeGestao.receita.model.entities.IngredienteDaRece
 import CodingTechnology.SistemaDeGestao.receita.model.entities.Receita;
 import CodingTechnology.SistemaDeGestao.receita.repository.IngredienteDaReceitaRepository;
 import CodingTechnology.SistemaDeGestao.receita.repository.ReceitaRepository;
+import CodingTechnology.SistemaDeGestao.auth.service.AuthenticatedUserService;
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,11 +27,14 @@ public class ReceitaService {
     private final ReceitaRepository receitaRepository;
     private final IngredienteDaReceitaRepository ingredienteDaReceitaRepository;
     private final ProductRepository productRepository;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    // Salva uma nova receita no banco de dados
     @Transactional
     public Receita salvarReceita(Receita receita) {
         validarReceita(receita);
+
+        User currentUser = authenticatedUserService.getCurrentUser();
+        receita.setUser(currentUser);
 
         if (receita.getId() == null && receitaRepository.existsByNomeIgnoreCase(receita.getNome())) {
             throw new IllegalArgumentException("Já existe uma receita com o nome: " + receita.getNome());
@@ -45,14 +50,14 @@ public class ReceitaService {
         return receitaRepository.save(receita);
     }
 
-    // Lista todas as receitas cadastradas
     public List<Receita> listarTodasReceitas() {
-        return receitaRepository.findAllComIngredientes();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return receitaRepository.findAllComIngredientesByUser(currentUser);
     }
 
-    // Busca uma receita por ID com seus ingredientes
     public Optional<Receita> buscarReceitaPorId(Long id) {
-        return receitaRepository.findByIdComIngredientes(id);
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return receitaRepository.findByIdComIngredientesAndUser(id, currentUser);
     }
 
     // Busca receitas por nome (busca parcial)
@@ -60,10 +65,10 @@ public class ReceitaService {
         return receitaRepository.findByNomeContainingIgnoreCase(nome);
     }
 
-    // Atualiza uma receita existente
     @Transactional
     public Receita atualizarReceita(Long id, Receita receitaAtualizada) {
-        Receita receitaExistente = receitaRepository.findById(id)
+        User currentUser = authenticatedUserService.getCurrentUser();
+        Receita receitaExistente = receitaRepository.findByIdAndUser(id, currentUser)
                 .orElseThrow(() -> new IllegalArgumentException("Receita não encontrada com ID: " + id));
 
         validarReceita(receitaAtualizada);
@@ -92,13 +97,12 @@ public class ReceitaService {
         return receitaRepository.save(receitaExistente);
     }
 
-    // Exclui uma receita por ID
     @Transactional
     public void excluirReceita(Long id) {
-        if (!receitaRepository.existsById(id)) {
-            throw new IllegalArgumentException("Receita não encontrada com ID: " + id);
-        }
-        receitaRepository.deleteById(id);
+        User currentUser = authenticatedUserService.getCurrentUser();
+        Receita receita = receitaRepository.findByIdAndUser(id, currentUser)
+                .orElseThrow(() -> new IllegalArgumentException("Receita não encontrada com ID: " + id));
+        receitaRepository.delete(receita);
     }
 
     // Valida os dados básicos de uma receita

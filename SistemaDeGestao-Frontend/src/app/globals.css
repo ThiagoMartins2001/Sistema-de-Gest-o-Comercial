@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #f0f2f5;
   --foreground: #171717;
-  --bg-light: #f4f7f6;
+  --bg-light: #ffffff;
   --surface-white: #ffffff;
-  --border-light: #e0e0e0;
-  --text-main: #161616;
-  --text-secondary: #525252;
-  --inventory-bg: #001d6c;
-  --color-primary: #0f62fe;
-  --color-primary-hover: #0353e9;
+  --border-light: #e5e7eb;
+  --text-main: #111827;
+  --text-secondary: #6b7280;
+  --inventory-bg: #0f0f0f;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
 }
 
 .dark {
@@ -21,7 +21,7 @@
   --border-light: #333333;
   --text-main: #f5f5f5;
   --text-secondary: #a3a3a3;
-  --inventory-bg: #001040;
+  --inventory-bg: #000000;
 }
 
 /* Protanopia - Red-blind friendly palette */

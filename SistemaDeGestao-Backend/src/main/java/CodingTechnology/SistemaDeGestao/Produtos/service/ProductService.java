@@ -6,6 +6,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import CodingTechnology.SistemaDeGestao.Produtos.model.entities.Product;
 import CodingTechnology.SistemaDeGestao.Produtos.repository.ProductRepository;
+import CodingTechnology.SistemaDeGestao.auth.service.AuthenticatedUserService;
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,8 +17,8 @@ import java.util.Optional;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    // Salva um novo produto no banco de dados
     public Product saveProduct(Product product) {
         if (product.getNome() == null || product.getNome().isBlank()) {
             throw new IllegalArgumentException("O nome do produto é obrigatório.");
@@ -26,33 +28,40 @@ public class ProductService {
             throw new IllegalArgumentException("A unidade de medida é obrigatória.");
         }
 
+        // Associa ao usuário logado
+        User currentUser = authenticatedUserService.getCurrentUser();
+        product.setUser(currentUser);
+
         return productRepository.save(product);
     }
 
-    // Lista todos os produtos cadastrados
     public List<Product> getAllProducts() {
-        return productRepository.findAll();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return productRepository.findAllByUser(currentUser);
     }
 
-    // Busca um produto por ID
     public Optional<Product> getProductById(Long id) {
-        return productRepository.findById(id);
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return productRepository.findByIdAndUser(id, currentUser);
     }
 
-    // Exclui um produto por ID
     public void deleteProductById(Long id) {
-        productRepository.deleteById(id);
+        User currentUser = authenticatedUserService.getCurrentUser();
+        Product product = productRepository.findByIdAndUser(id, currentUser)
+                .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado com ID: " + id));
+        productRepository.delete(product);
     }
 
-    // Exclui todos os produtos do banco de dados
     public void deleteAllProductsAndResetId() {
-        productRepository.deleteAll();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        List<Product> userProducts = productRepository.findAllByUser(currentUser);
+        productRepository.deleteAll(userProducts);
     }
 
-    // Desconta quantidade do estoque de um produto
     @Transactional
     public void descontarEstoque(Long produtoId, Double quantidadeDescontar) {
-        Product produto = productRepository.findById(produtoId)
+        User currentUser = authenticatedUserService.getCurrentUser();
+        Product produto = productRepository.findByIdAndUser(produtoId, currentUser)
                 .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado com ID: " + produtoId));
 
         if (produto.getQuantidadeAtual() == null) {
@@ -78,10 +87,10 @@ public class ProductService {
         productRepository.save(produto);
     }
 
-    // Adiciona quantidade ao estoque de um produto
     @Transactional
     public void adicionarEstoque(Long produtoId, Double quantidadeAdicionar) {
-        Product produto = productRepository.findById(produtoId)
+        User currentUser = authenticatedUserService.getCurrentUser();
+        Product produto = productRepository.findByIdAndUser(produtoId, currentUser)
                 .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado com ID: " + produtoId));
 
         if (produto.getQuantidadeAtual() == null) {
@@ -96,9 +105,9 @@ public class ProductService {
         productRepository.save(produto);
     }
 
-    // Atualiza um produto existente
     public Product updateProduct(Long id, Product updatedProduct) {
-        Product existingProduct = productRepository.findById(id)
+        User currentUser = authenticatedUserService.getCurrentUser();
+        Product existingProduct = productRepository.findByIdAndUser(id, currentUser)
                 .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado com ID: " + id));
 
         existingProduct.setNome(updatedProduct.getNome());
@@ -107,7 +116,6 @@ public class ProductService {
         existingProduct.setPrecoVenda(updatedProduct.getPrecoVenda());
         existingProduct.setPesoPorUnidade(updatedProduct.getPesoPorUnidade());
 
-        // Se a quantidade atual for informada, atualiza. Senão mantém.
         if (updatedProduct.getQuantidadeAtual() != null) {
             existingProduct.setQuantidadeAtual(updatedProduct.getQuantidadeAtual());
         }

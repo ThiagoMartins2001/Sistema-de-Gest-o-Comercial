@@ -9,6 +9,8 @@ import CodingTechnology.SistemaDeGestao.producao.model.entities.Producao;
 import CodingTechnology.SistemaDeGestao.producao.model.entities.ProducaoResultado;
 import CodingTechnology.SistemaDeGestao.producao.repository.ProducaoRepository;
 import CodingTechnology.SistemaDeGestao.alerta.service.AlertaService;
+import CodingTechnology.SistemaDeGestao.auth.service.AuthenticatedUserService;
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,17 +29,18 @@ public class ProducaoService {
     private final ProductService productService;
     private final CodingTechnology.SistemaDeGestao.Produtos.repository.ProductRepository productRepository;
     private final AlertaService alertaService;
+    private final AuthenticatedUserService authenticatedUserService;
 
-    // Registra uma nova produção e desconta automaticamente o estoque
     @Transactional
     public Producao registrarProducao(Producao producao) {
         validarProducao(producao);
 
+        User currentUser = authenticatedUserService.getCurrentUser();
+        producao.setUser(currentUser);
+
         Receita receita = receitaRepository.findByIdComIngredientes(producao.getReceita().getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Receita não encontrada com ID: " + producao.getReceita().getId()));
-
-        producao.setReceita(receita);
 
         producao.setReceita(receita);
 
@@ -226,19 +229,19 @@ public class ProducaoService {
         }
     }
 
-    // Lista todas as produções ordenadas por data (mais recentes primeiro)
     public List<Producao> listarTodasProducoes() {
-        return producaoRepository.findTodasOrdenadasPorData();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return producaoRepository.findTodasOrdenadasPorDataByUser(currentUser);
     }
 
-    // Busca uma produção por ID
     public Optional<Producao> buscarProducaoPorId(Long id) {
-        return producaoRepository.findById(id);
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return producaoRepository.findByIdAndUser(id, currentUser);
     }
 
-    // Busca todas as produções de uma receita específica
     public List<Producao> buscarProducoesPorReceita(Long receitaId) {
-        return producaoRepository.findByReceitaId(receitaId);
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return producaoRepository.findByReceitaIdAndUser(receitaId, currentUser);
     }
 
     // Valida os dados de uma produção

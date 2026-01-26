@@ -3,6 +3,7 @@ package CodingTechnology.SistemaDeGestao.Produtos.model.entities;
 import jakarta.persistence.*;
 import lombok.*;
 import CodingTechnology.SistemaDeGestao.Produtos.model.enums.UnidadeMedida;
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
 
 @Entity
 @Table(name = "products")
@@ -26,5 +27,9 @@ public class Product {
     private Double precoVenda;
 
     @Column(name = "peso_por_unidade")
-    private Double pesoPorUnidade; // Peso ou volume de cada unidade/embalagem (ex: 1.0 para 1kg)
+    private Double pesoPorUnidade;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 }

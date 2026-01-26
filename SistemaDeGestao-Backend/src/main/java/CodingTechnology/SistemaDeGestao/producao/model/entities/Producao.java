@@ -6,6 +6,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 import CodingTechnology.SistemaDeGestao.receita.model.entities.Receita;
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
 
 @Entity
 @Table(name = "producoes")
@@ -51,19 +52,20 @@ public class Producao {
     @ToString.Exclude
     private java.util.List<ProducaoResultado> resultados = new java.util.ArrayList<>();
 
-    // Adiciona um resultado à produção
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     public void adicionarResultado(ProducaoResultado resultado) {
         resultados.add(resultado);
         resultado.setProducao(this);
     }
 
-    // Remove um resultado da produção
     public void removerResultado(ProducaoResultado resultado) {
         resultados.remove(resultado);
         resultado.setProducao(null);
     }
 
-    // Define data de produção antes de salvar
     @PrePersist
     protected void onCreate() {
         if (dataProducao == null) {

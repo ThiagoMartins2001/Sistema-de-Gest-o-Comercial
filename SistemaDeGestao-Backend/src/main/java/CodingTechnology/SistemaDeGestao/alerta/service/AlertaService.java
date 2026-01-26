@@ -3,6 +3,8 @@ package CodingTechnology.SistemaDeGestao.alerta.service;
 import CodingTechnology.SistemaDeGestao.alerta.model.entities.Alerta;
 import CodingTechnology.SistemaDeGestao.alerta.model.entities.Alerta.TipoAlerta;
 import CodingTechnology.SistemaDeGestao.alerta.repository.AlertaRepository;
+import CodingTechnology.SistemaDeGestao.auth.service.AuthenticatedUserService;
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,35 +16,42 @@ import java.util.List;
 public class AlertaService {
 
     private final AlertaRepository alertaRepository;
+    private final AuthenticatedUserService authenticatedUserService;
 
     public List<Alerta> listarNaoLidos() {
-        return alertaRepository.findByLidoFalseOrderByDataHoraDesc();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return alertaRepository.findByUserAndLidoFalseOrderByDataHoraDesc(currentUser);
     }
 
     public long contarNaoLidos() {
-        return alertaRepository.countByLidoFalse();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        return alertaRepository.countByUserAndLidoFalse(currentUser);
     }
 
     @Transactional
     public Alerta criarAlertaEstoqueBaixo(Long produtoId, String produtoNome, String mensagem) {
+        User currentUser = authenticatedUserService.getCurrentUser();
         Alerta alerta = Alerta.builder()
                 .tipo(TipoAlerta.ESTOQUE_BAIXO)
                 .produtoId(produtoId)
                 .produtoNome(produtoNome)
                 .mensagem(mensagem)
                 .lido(false)
+                .user(currentUser)
                 .build();
         return alertaRepository.save(alerta);
     }
 
     @Transactional
     public Alerta criarAlertaEstoqueInsuficiente(Long produtoId, String produtoNome, String mensagem) {
+        User currentUser = authenticatedUserService.getCurrentUser();
         Alerta alerta = Alerta.builder()
                 .tipo(TipoAlerta.ESTOQUE_INSUFICIENTE)
                 .produtoId(produtoId)
                 .produtoNome(produtoNome)
                 .mensagem(mensagem)
                 .lido(false)
+                .user(currentUser)
                 .build();
         return alertaRepository.save(alerta);
     }
@@ -57,7 +66,8 @@ public class AlertaService {
 
     @Transactional
     public void marcarTodosComoLidos() {
-        List<Alerta> naoLidos = alertaRepository.findByLidoFalseOrderByDataHoraDesc();
+        User currentUser = authenticatedUserService.getCurrentUser();
+        List<Alerta> naoLidos = alertaRepository.findByUserAndLidoFalseOrderByDataHoraDesc(currentUser);
         naoLidos.forEach(alerta -> alerta.setLido(true));
         alertaRepository.saveAll(naoLidos);
     }

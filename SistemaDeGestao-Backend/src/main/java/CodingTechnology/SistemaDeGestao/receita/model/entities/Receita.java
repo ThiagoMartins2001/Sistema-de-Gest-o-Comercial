@@ -7,6 +7,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
+
 @Entity
 @Table(name = "receitas")
 @Data
@@ -32,7 +34,7 @@ public class Receita {
     private Double precoVenda;
 
     @Column(name = "margem_lucro")
-    private Double margemLucro; // Porcentagem (ex: 50.0 para 50%)
+    private Double margemLucro;
 
     @Column(name = "em_reparticao")
     private Boolean emReparticao;
@@ -53,26 +55,26 @@ public class Receita {
     @Builder.Default
     private List<IngredienteDaReceita> ingredientes = new ArrayList<>();
 
-    // Adiciona um ingrediente à receita
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     public void adicionarIngrediente(IngredienteDaReceita ingrediente) {
         ingredientes.add(ingrediente);
         ingrediente.setReceita(this);
     }
 
-    // Remove um ingrediente da receita
     public void removerIngrediente(IngredienteDaReceita ingrediente) {
         ingredientes.remove(ingrediente);
         ingrediente.setReceita(null);
     }
 
-    // Define data de criação antes de salvar
     @PrePersist
     protected void onCreate() {
         dataCriacao = LocalDateTime.now();
         dataAtualizacao = LocalDateTime.now();
     }
 
-    // Atualiza data de atualização antes de modificar
     @PreUpdate
     protected void onUpdate() {
         dataAtualizacao = LocalDateTime.now();

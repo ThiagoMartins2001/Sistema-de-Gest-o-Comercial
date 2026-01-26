@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 
+import CodingTechnology.SistemaDeGestao.user.model.entities.User;
+
 @Entity
 @Table(name = "alertas")
 @Data
@@ -35,6 +37,10 @@ public class Alerta {
     @Column(nullable = false)
     @Builder.Default
     private Boolean lido = false;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @PrePersist
     protected void onCreate() {
