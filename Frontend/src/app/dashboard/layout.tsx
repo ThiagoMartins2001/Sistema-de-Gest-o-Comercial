@@ -7,12 +7,13 @@ import { alertaService, Alerta } from '@/services/alerta.service';
 import { useRouter } from 'next/navigation';
 import { useTheme, themeOptions } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { ModalProvider, useModal } from '@/contexts/ModalContext';
 
 import ProductModal from '@/components/ProductModal';
 import RecipeModal from '@/components/RecipeModal';
 import ProductionModal from '@/components/ProductionModal';
 
-export default function DashboardLayout({
+function DashboardLayoutContent({
     children,
 }: {
     children: React.ReactNode;
@@ -26,10 +27,12 @@ export default function DashboardLayout({
     // Mobile Sidebar State
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-    // Modal State
-    const [isProductModalOpen, setIsProductModalOpen] = useState(false);
-    const [isRecipeModalOpen, setIsRecipeModalOpen] = useState(false);
-    const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
+    // Modal State from Context
+    const {
+        isProductModalOpen, closeProductModal, openProductModal,
+        isRecipeModalOpen, closeRecipeModal, openRecipeModal,
+        isProductionModalOpen, closeProductionModal, openProductionModal
+    } = useModal();
 
     // Estado para alertas/notificações
     const [alertas, setAlertas] = useState<Alerta[]>([]);
@@ -114,7 +117,7 @@ export default function DashboardLayout({
                             </Link>
 
                             <button
-                                onClick={() => { setIsProductModalOpen(true); setIsMobileSidebarOpen(false); }}
+                                onClick={() => { openProductModal(); setIsMobileSidebarOpen(false); }}
                                 className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
                             >
                                 <span className="material-symbols-outlined">inventory_2</span>
@@ -122,7 +125,7 @@ export default function DashboardLayout({
                             </button>
 
                             <button
-                                onClick={() => { setIsRecipeModalOpen(true); setIsMobileSidebarOpen(false); }}
+                                onClick={() => { openRecipeModal(); setIsMobileSidebarOpen(false); }}
                                 className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
                             >
                                 <span className="material-symbols-outlined">menu_book</span>
@@ -130,7 +133,7 @@ export default function DashboardLayout({
                             </button>
 
                             <button
-                                onClick={() => { setIsProductionModalOpen(true); setIsMobileSidebarOpen(false); }}
+                                onClick={() => { openProductionModal(); setIsMobileSidebarOpen(false); }}
                                 className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
                             >
                                 <span className="material-symbols-outlined">precision_manufacturing</span>
@@ -203,17 +206,17 @@ export default function DashboardLayout({
                         <span className="font-medium">Dashboard</span>
                     </Link>
 
-                    <button onClick={() => setIsProductModalOpen(true)} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                    <button onClick={openProductModal} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
                         <span className="material-symbols-outlined">inventory_2</span>
                         <span className="font-medium">Produtos</span>
                     </button>
 
-                    <button onClick={() => setIsRecipeModalOpen(true)} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                    <button onClick={openRecipeModal} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
                         <span className="material-symbols-outlined">menu_book</span>
                         <span className="font-medium">Receitas</span>
                     </button>
 
-                    <button onClick={() => setIsProductionModalOpen(true)} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                    <button onClick={openProductionModal} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
                         <span className="material-symbols-outlined">precision_manufacturing</span>
                         <span className="font-medium">Produção</span>
                     </button>
@@ -409,21 +412,18 @@ export default function DashboardLayout({
                 </main>
             </div>
 
-            {/* Product Modal */}
-            <ProductModal
-                isOpen={isProductModalOpen}
-                onClose={() => setIsProductModalOpen(false)}
-            />
-            {/* Recipe Modal */}
-            <RecipeModal
-                isOpen={isRecipeModalOpen}
-                onClose={() => setIsRecipeModalOpen(false)}
-            />
-            {/* Production Modal */}
-            <ProductionModal
-                isOpen={isProductionModalOpen}
-                onClose={() => setIsProductionModalOpen(false)}
-            />
+            {/* Modals */}
+            <ProductModal isOpen={isProductModalOpen} onClose={closeProductModal} />
+            <RecipeModal isOpen={isRecipeModalOpen} onClose={closeRecipeModal} />
+            <ProductionModal isOpen={isProductionModalOpen} onClose={closeProductionModal} />
         </div>
+    );
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+    return (
+        <ModalProvider>
+            <DashboardLayoutContent>{children}</DashboardLayoutContent>
+        </ModalProvider>
     );
 }
