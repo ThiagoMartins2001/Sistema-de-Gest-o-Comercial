@@ -139,9 +139,9 @@ export default function DashboardPage() {
             </div>
 
             {/* Seção Financeira e Gráfico (Simulado visualmente na referência com cards) */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8">
                 {/* Coluna Principal: Gráfico de Vendas (Simulação Visual) + Resumo */}
-                <div className="lg:col-span-2 bg-surface-white rounded-3xl p-8 border border-white shadow-sm flex flex-col gap-6">
+                <div className="lg:col-span-2 bg-surface-white rounded-2xl md:rounded-3xl p-4 md:p-8 border border-white shadow-sm flex flex-col gap-4 md:gap-6">
                     <div className="flex justify-between items-center">
                         <h2 className="text-xl font-bold text-text-main">Performance Financeira</h2>
                         <select className="bg-bg-light border-none rounded-lg text-sm text-text-secondary px-3 py-1 outline-none">
@@ -151,7 +151,7 @@ export default function DashboardPage() {
                     </div>
 
                     {/* Simulação de Gráfico de Área (Placeholder elegante) */}
-                    <div className="h-64 w-full bg-gradient-to-b from-primary/5 to-transparent rounded-2xl border border-primary/10 relative overflow-hidden flex items-end p-0">
+                    <div className="h-48 md:h-64 w-full bg-gradient-to-b from-primary/5 to-transparent rounded-xl md:rounded-2xl border border-primary/10 relative overflow-hidden flex items-end p-0">
                         <svg className="w-full h-full absolute bottom-0" preserveAspectRatio="none" viewBox="0 0 100 100">
                             <path d="M0 100 V 70 Q 20 40 40 70 T 80 50 T 100 80 V 100 Z" fill="url(#grad1)" opacity="0.6" />
                             <defs>
@@ -161,8 +161,8 @@ export default function DashboardPage() {
                                 </linearGradient>
                             </defs>
                         </svg>
-                        <div className="w-full h-full flex items-end justify-between px-6 pb-4">
-                            {['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago'].map((month, i) => (
+                        <div className="w-full h-full flex items-end justify-between px-3 md:px-6 pb-2 md:pb-4">
+                            {['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'].map((month, i) => (
                                 <div key={month} className="flex flex-col items-center gap-2 group cursor-pointer">
                                     <div
                                         className="w-2 bg-primary/20 rounded-t-full transition-all group-hover:bg-primary group-hover:scale-y-110"
@@ -176,20 +176,20 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Coluna Lateral: Cards Financeiros Detalhados */}
-                <div className="flex flex-col gap-6">
-                    <div className="bg-primary text-white p-6 rounded-3xl shadow-lg relative overflow-hidden">
+                <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4 md:gap-6">
+                    <div className="bg-primary text-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-lg relative overflow-hidden">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10 blur-2xl"></div>
                         <div className="relative z-10">
                             <div className="p-3 bg-white/20 rounded-xl w-fit mb-4 backdrop-blur-sm">
                                 <span className="material-symbols-outlined text-white">payments</span>
                             </div>
                             <p className="text-white/80 text-sm font-medium mb-1">Lucro Estimado</p>
-                            <h3 className="text-3xl font-bold">{formatCurrency(stats.lucroTotalEstimado)}</h3>
+                            <h3 className="text-2xl md:text-3xl font-bold">{formatCurrency(stats.lucroTotalEstimado)}</h3>
                             <p className="text-xs text-white/60 mt-4">+25% vs mês anterior</p>
                         </div>
                     </div>
 
-                    <div className="bg-surface-white p-6 rounded-3xl border border-white shadow-sm flex flex-col justify-center gap-2">
+                    <div className="bg-surface-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-white shadow-sm flex flex-col justify-center gap-2">
                         <div className="flex items-center gap-3">
                             <div className="p-2 bg-green-50 rounded-lg text-green-600">
                                 <span className="material-symbols-outlined">trending_up</span>
@@ -199,7 +199,7 @@ export default function DashboardPage() {
                         <h3 className="text-2xl font-bold text-text-main ml-1">{formatCurrency(stats.receitaTotalVendas)}</h3>
                     </div>
 
-                    <div className="bg-surface-white p-6 rounded-3xl border border-white shadow-sm flex flex-col justify-center gap-2">
+                    <div className="bg-surface-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-white shadow-sm flex flex-col justify-center gap-2">
                         <div className="flex items-center gap-3">
                             <div className="p-2 bg-red-50 rounded-lg text-red-600">
                                 <span className="material-symbols-outlined">trending_down</span>
@@ -212,33 +212,33 @@ export default function DashboardPage() {
             </div>
 
             {/* Quick Actions (Minimalista) */}
-            <div className="mt-4">
-                <h3 className="text-lg font-bold text-text-main mb-4 px-2">Ações Rápidas</h3>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <button className="flex flex-col items-center justify-center gap-3 p-6 rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
+            <div className="mt-2 md:mt-4">
+                <h3 className="text-lg font-bold text-text-main mb-3 md:mb-4 px-1 md:px-2">Ações Rápidas</h3>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                    <button className="flex flex-col items-center justify-center gap-2 md:gap-3 p-4 md:p-6 rounded-2xl md:rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
                         <div className="p-3 bg-primary/10 rounded-full text-primary group-hover:bg-primary group-hover:text-white transition-colors">
                             <span className="material-symbols-outlined">add_circle</span>
                         </div>
                         <span className="text-sm font-semibold text-text-main">{t.dashboard.quick_actions.new_product}</span>
                     </button>
-                    <button className="flex flex-col items-center justify-center gap-3 p-6 rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
+                    <button className="flex flex-col items-center justify-center gap-2 md:gap-3 p-4 md:p-6 rounded-2xl md:rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
                         <div className="p-3 bg-amber-100 rounded-full text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors">
                             <span className="material-symbols-outlined">menu_book</span>
                         </div>
-                        <span className="text-sm font-semibold text-text-main">{t.dashboard.quick_actions.new_recipe}</span>
+                        <span className="text-xs md:text-sm font-semibold text-text-main text-center">{t.dashboard.quick_actions.new_recipe}</span>
                     </button>
-                    <button className="flex flex-col items-center justify-center gap-3 p-6 rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
+                    <button className="flex flex-col items-center justify-center gap-2 md:gap-3 p-4 md:p-6 rounded-2xl md:rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
                         <div className="p-3 bg-emerald-100 rounded-full text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
                             <span className="material-symbols-outlined">factory</span>
                         </div>
-                        <span className="text-sm font-semibold text-text-main">{t.dashboard.quick_actions.start_production}</span>
+                        <span className="text-xs md:text-sm font-semibold text-text-main text-center">{t.dashboard.quick_actions.start_production}</span>
                     </button>
                     {isAdmin && (
-                        <button className="flex flex-col items-center justify-center gap-3 p-6 rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
+                        <button className="flex flex-col items-center justify-center gap-2 md:gap-3 p-4 md:p-6 rounded-2xl md:rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
                             <div className="p-3 bg-purple-100 rounded-full text-purple-600 group-hover:bg-purple-500 group-hover:text-white transition-colors">
                                 <span className="material-symbols-outlined">person_add</span>
                             </div>
-                            <span className="text-sm font-semibold text-text-main">{t.dashboard.quick_actions.invite_user}</span>
+                            <span className="text-xs md:text-sm font-semibold text-text-main text-center">{t.dashboard.quick_actions.invite_user}</span>
                         </button>
                     )}
                 </div>

@@ -23,6 +23,9 @@ export default function DashboardLayout({
     const [showLangMenu, setShowLangMenu] = useState(false);
     const [showThemeMenu, setShowThemeMenu] = useState(false);
 
+    // Mobile Sidebar State
+    const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
     // Modal State
     const [isProductModalOpen, setIsProductModalOpen] = useState(false);
     const [isRecipeModalOpen, setIsRecipeModalOpen] = useState(false);
@@ -70,6 +73,116 @@ export default function DashboardLayout({
 
     return (
         <div className="flex h-screen w-full bg-background font-display overflow-hidden">
+            {/* Mobile Sidebar Overlay */}
+            {isMobileSidebarOpen && (
+                <div className="fixed inset-0 z-50 md:hidden">
+                    {/* Backdrop */}
+                    <div
+                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                        onClick={() => setIsMobileSidebarOpen(false)}
+                    />
+                    {/* Sidebar */}
+                    <aside className="absolute left-0 top-0 bottom-0 w-72 bg-inventory-bg text-white shadow-2xl flex flex-col animate-slide-in-left">
+                        <div className="p-5 flex items-center justify-between border-b border-white/10">
+                            <div className="flex items-center gap-3">
+                                <div className="flex items-center justify-center rounded-xl bg-primary/20 p-2">
+                                    <span className="material-symbols-outlined text-primary text-2xl">inventory_2</span>
+                                </div>
+                                <div>
+                                    <h2 className="text-white text-lg font-bold leading-tight">Gestão</h2>
+                                    <h2 className="text-white/50 text-xs font-medium tracking-widest uppercase">Inteligente</h2>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setIsMobileSidebarOpen(false)}
+                                className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                            >
+                                <span className="material-symbols-outlined text-white/70">close</span>
+                            </button>
+                        </div>
+
+                        <nav className="flex-1 flex flex-col gap-1 px-3 py-4 overflow-y-auto custom-scrollbar">
+                            <p className="px-4 text-xs font-semibold text-white/30 uppercase tracking-wider mb-2">Menu Principal</p>
+
+                            <Link
+                                href="/dashboard"
+                                onClick={() => setIsMobileSidebarOpen(false)}
+                                className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white hover:bg-white/10 transition-colors"
+                            >
+                                <span className="material-symbols-outlined">dashboard</span>
+                                <span className="font-medium">Dashboard</span>
+                            </Link>
+
+                            <button
+                                onClick={() => { setIsProductModalOpen(true); setIsMobileSidebarOpen(false); }}
+                                className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
+                            >
+                                <span className="material-symbols-outlined">inventory_2</span>
+                                <span className="font-medium">Produtos</span>
+                            </button>
+
+                            <button
+                                onClick={() => { setIsRecipeModalOpen(true); setIsMobileSidebarOpen(false); }}
+                                className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
+                            >
+                                <span className="material-symbols-outlined">menu_book</span>
+                                <span className="font-medium">Receitas</span>
+                            </button>
+
+                            <button
+                                onClick={() => { setIsProductionModalOpen(true); setIsMobileSidebarOpen(false); }}
+                                className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
+                            >
+                                <span className="material-symbols-outlined">precision_manufacturing</span>
+                                <span className="font-medium">Produção</span>
+                            </button>
+
+                            {isAdmin && (
+                                <>
+                                    <p className="px-4 text-xs font-semibold text-white/30 uppercase tracking-wider mt-4 mb-2">Administração</p>
+                                    <Link
+                                        href="/dashboard/users"
+                                        onClick={() => setIsMobileSidebarOpen(false)}
+                                        className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all"
+                                    >
+                                        <span className="material-symbols-outlined">group</span>
+                                        <span className="font-medium">Usuários</span>
+                                    </Link>
+                                </>
+                            )}
+                        </nav>
+
+                        <div className="p-4 border-t border-white/10">
+                            <div className="bg-white/5 rounded-2xl p-4 flex items-center gap-3">
+                                {userAvatar ? (
+                                    <img
+                                        src={userAvatar}
+                                        alt={userName}
+                                        className="h-10 w-10 rounded-full object-cover shadow-lg"
+                                        referrerPolicy="no-referrer"
+                                    />
+                                ) : (
+                                    <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-white font-bold shadow-lg">
+                                        {userName.charAt(0).toUpperCase()}
+                                    </div>
+                                )}
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-medium text-white truncate">{userName}</p>
+                                    <p className="text-xs text-white/50 truncate">Online</p>
+                                </div>
+                                <button
+                                    onClick={() => authService.logout()}
+                                    className="text-white/50 hover:text-red-400 transition-colors p-2"
+                                    title="Sair"
+                                >
+                                    <span className="material-symbols-outlined">logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            )}
+
             {/* Sidebar Desktop */}
             <aside className="hidden md:flex flex-col w-64 bg-inventory-bg text-white shadow-xl z-20 transition-all duration-300">
                 <div className="p-6 flex items-center gap-3">
@@ -162,7 +275,10 @@ export default function DashboardLayout({
                     </div>
 
                     {/* Mobile Menu Button */}
-                    <button className="md:hidden p-2 text-text-main">
+                    <button
+                        onClick={() => setIsMobileSidebarOpen(true)}
+                        className="md:hidden p-2 text-text-main hover:bg-bg-light rounded-lg transition-colors"
+                    >
                         <span className="material-symbols-outlined">menu</span>
                     </button>
 
@@ -239,7 +355,7 @@ export default function DashboardLayout({
 
                             {/* Dropdown de Alertas */}
                             {showAlertas && (
-                                <div className="absolute right-0 mt-3 w-96 bg-surface-white border border-border-light rounded-2xl shadow-2xl z-50 overflow-hidden animate-explosion origin-top-right">
+                                <div className="fixed md:absolute inset-x-0 md:inset-x-auto md:right-0 top-20 md:top-auto md:mt-3 mx-2 md:mx-0 md:w-96 bg-surface-white border border-border-light rounded-2xl shadow-2xl z-50 overflow-hidden animate-explosion origin-top-right">
                                     <div className="flex justify-between items-center px-5 py-4 border-b border-border-light bg-bg-light/50">
                                         <span className="font-bold text-text-main">Notificações</span>
                                         {alertas.length > 0 && (

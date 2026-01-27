@@ -257,10 +257,10 @@ export default function RecipeModal({ isOpen, onClose }: RecipeModalProps) {
     if (!isVisible) return null;
 
     return (
-        <div className={`fixed inset-0 z-[100] flex items-center justify-center transition-colors duration-700 ${animate ? 'bg-black/60 backdrop-blur-sm' : 'bg-transparent pointer-events-none'}`}>
+        <div className={`fixed inset-0 z-[100] flex items-center justify-center p-0 md:p-4 transition-colors duration-700 ${animate ? 'bg-black/60 backdrop-blur-sm' : 'bg-transparent pointer-events-none'}`}>
             <div
                 className={`
-                    relative bg-surface-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col
+                    relative bg-surface-white w-full h-full md:h-auto md:max-w-3xl md:rounded-2xl shadow-2xl overflow-hidden md:max-h-[90vh] flex flex-col
                     ${animate ? 'animate-explosion' : 'animate-implosion opacity-0'}
                 `}
                 style={{
@@ -303,7 +303,7 @@ export default function RecipeModal({ isOpen, onClose }: RecipeModalProps) {
                 </div>
 
                 {/* Body - Scrollable */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-6">
                     {activeTab === 'form' ? (
                         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -544,8 +544,8 @@ export default function RecipeModal({ isOpen, onClose }: RecipeModalProps) {
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
 
-                            <div className="border border-border-light rounded-lg overflow-hidden">
-                                <table className="w-full text-left border-collapse">
+                            <div className="border border-border-light rounded-lg overflow-x-auto">
+                                <table className="w-full text-left border-collapse min-w-[500px]">
                                     <thead className="bg-gray-50 text-text-secondary text-sm font-medium">
                                         <tr>
                                             <th className="p-3">ID</th>

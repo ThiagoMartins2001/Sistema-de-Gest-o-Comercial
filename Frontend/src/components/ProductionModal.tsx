@@ -105,10 +105,10 @@ export default function ProductionModal({ isOpen, onClose }: ProductionModalProp
     if (!isVisible) return null;
 
     return (
-        <div className={`fixed inset-0 z-[100] flex items-center justify-center transition-colors duration-700 ${animate ? 'bg-black/60 backdrop-blur-sm' : 'bg-transparent pointer-events-none'}`}>
+        <div className={`fixed inset-0 z-[100] flex items-center justify-center p-0 md:p-4 transition-colors duration-700 ${animate ? 'bg-black/60 backdrop-blur-sm' : 'bg-transparent pointer-events-none'}`}>
             <div
                 className={`
-                    relative bg-surface-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]
+                    relative bg-surface-white w-full h-full md:h-auto md:max-w-2xl md:rounded-2xl shadow-2xl overflow-hidden flex flex-col md:max-h-[90vh]
                     ${animate ? 'animate-explosion' : 'animate-implosion opacity-0'}
                 `}
                 style={{ transformOrigin: 'center center' }}
@@ -125,7 +125,7 @@ export default function ProductionModal({ isOpen, onClose }: ProductionModalProp
                 </div>
 
                 {/* Scrollable Body */}
-                <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-6 overflow-y-auto">
+                <form onSubmit={handleSubmit} className="p-4 md:p-6 flex flex-col gap-6 overflow-y-auto flex-1">
                     {/* Basic Info */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>

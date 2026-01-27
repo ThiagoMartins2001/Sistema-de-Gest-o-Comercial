@@ -167,3 +167,36 @@ input:-webkit-autofill:active {
 .animate-implosion {
   animation: implosion-out 0.3s ease-in forwards;
 }
+
+/* Mobile Sidebar Slide Animation */
+@keyframes slide-in-left {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.3s ease-out forwards;
+}
+
+/* Mobile-specific adjustments */
+@media (max-width: 767px) {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  /* Ensure modals are full-width on mobile */
+  .modal-mobile-full {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+  }
+}
