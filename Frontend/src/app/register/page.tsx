@@ -15,7 +15,7 @@ export default function RegisterPage() {
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFormData({ ...formData, [e.target.id]: e.target.value });
+        setFormData({ ...formData, [e.target.id.split('-')[1] || e.target.id]: e.target.value });
     };
 
     const handleRegister = (e: React.FormEvent) => {
@@ -24,12 +24,13 @@ export default function RegisterPage() {
         alert('Funcionalidade de cadastro em desenvolvimento. (Frontend Only)');
     };
 
-    // Shared Form Content
-    const FormContent = () => (
+    // Shared Form Content Render Helper
+    // Fixing focus issue: Changed from nested Component to render function
+    const renderFormContent = (idPrefix: string) => (
         <form className="flex flex-col gap-4 sm:gap-5" onSubmit={handleRegister}>
             <div className="relative">
                 <input
-                    id="fullname"
+                    id={`${idPrefix}-fullname`}
                     type="text"
                     className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12"
                     placeholder="Nome Completo"
@@ -37,7 +38,7 @@ export default function RegisterPage() {
                     onChange={handleChange}
                     autoComplete="off"
                 />
-                <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor="fullname">
+                <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor={`${idPrefix}-fullname`}>
                     Nome completo
                 </label>
             </div>
@@ -45,7 +46,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div className="relative">
                     <input
-                        id="age"
+                        id={`${idPrefix}-age`}
                         type="number"
                         min="18"
                         className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12"
@@ -54,13 +55,13 @@ export default function RegisterPage() {
                         onChange={handleChange}
                         autoComplete="off"
                     />
-                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor="age">
+                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor={`${idPrefix}-age`}>
                         Idade
                     </label>
                 </div>
                 <div className="relative">
                     <input
-                        id="phone"
+                        id={`${idPrefix}-phone`}
                         type="tel"
                         className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12"
                         placeholder="Celular"
@@ -68,7 +69,7 @@ export default function RegisterPage() {
                         onChange={handleChange}
                         autoComplete="off"
                     />
-                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor="phone">
+                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor={`${idPrefix}-phone`}>
                         Celular
                     </label>
                 </div>
@@ -76,7 +77,7 @@ export default function RegisterPage() {
 
             <div className="relative">
                 <input
-                    id="email"
+                    id={`${idPrefix}-email`}
                     type="email"
                     className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12"
                     placeholder="E-mail"
@@ -84,7 +85,7 @@ export default function RegisterPage() {
                     onChange={handleChange}
                     autoComplete="off"
                 />
-                <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor="email">
+                <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor={`${idPrefix}-email`}>
                     Email
                 </label>
             </div>
@@ -92,27 +93,27 @@ export default function RegisterPage() {
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div className="relative">
                     <input
-                        id="password"
+                        id={`${idPrefix}-password`}
                         type="password"
                         className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12"
                         placeholder="Senha"
                         value={formData.password}
                         onChange={handleChange}
                     />
-                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor="password">
+                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor={`${idPrefix}-password`}>
                         Senha
                     </label>
                 </div>
                 <div className="relative">
                     <input
-                        id="confirm_password"
+                        id={`${idPrefix}-confirm_password`}
                         type="password"
                         className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12"
                         placeholder="Confirmar senha"
                         value={formData.confirm_password}
                         onChange={handleChange}
                     />
-                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor="confirm_password">
+                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor={`${idPrefix}-confirm_password`}>
                         Confirmar
                     </label>
                 </div>
@@ -166,7 +167,7 @@ export default function RegisterPage() {
                         <h1 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">Crie sua conta</h1>
                         <p className="text-gray-500 text-xs sm:text-sm">Preencha os dados abaixo para começar.</p>
                     </div>
-                    <FormContent />
+                    {renderFormContent('mobile')}
                     <div className="text-center pb-2">
                         <p className="text-xs sm:text-sm text-gray-500">
                             Já possui uma conta?
@@ -215,7 +216,7 @@ export default function RegisterPage() {
                             <p className="text-text-secondary">Preencha os dados abaixo para começar.</p>
                         </div>
 
-                        <FormContent />
+                        {renderFormContent('desktop')}
 
                         <div className="relative flex items-center py-2">
                             <div className="flex-grow border-t border-border-light"></div>

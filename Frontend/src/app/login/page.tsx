@@ -41,8 +41,9 @@ export default function LoginPage() {
         window.location.href = `${backendUrl}/oauth2/authorization/google`;
     };
 
-    // Shared Form Content
-    const FormContent = () => (
+    // Shared Form Content Render Helper
+    // Fixing focus issue: Changed from nested Component to render function
+    const renderFormContent = (idPrefix: string) => (
         <>
             {error && (
                 <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl" role="alert">
@@ -53,7 +54,7 @@ export default function LoginPage() {
             {/* Google Button */}
             <button
                 onClick={handleGoogleLogin}
-                className="flex w-full items-center justify-center gap-3 rounded-full border-2 border-gray-200 bg-white hover:bg-gray-50 py-3 sm:py-3.5 transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
+                className="flex w-full items-center justify-center gap-3 rounded-full border-2 border-gray-200 bg-white hover:bg-gray-50 py-3 sm:py-3.5 transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 relative z-20"
             >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -64,46 +65,46 @@ export default function LoginPage() {
                 <span className="text-sm sm:text-base font-semibold text-gray-700">Entrar com Google</span>
             </button>
 
-            <div className="relative flex items-center py-1">
+            <div className="relative flex items-center py-1 z-0">
                 <div className="flex-grow border-t border-gray-200"></div>
                 <span className="flex-shrink-0 px-3 text-[10px] sm:text-xs font-medium text-gray-400 uppercase">Ou entre com credenciais</span>
                 <div className="flex-grow border-t border-gray-200"></div>
             </div>
 
-            <form className="flex flex-col gap-4 sm:gap-5" onSubmit={handleLogin}>
-                <div className="relative">
+            <form className="flex flex-col gap-4 sm:gap-5 relative z-10" onSubmit={handleLogin}>
+                <div className="relative z-0">
                     <input
-                        id="username"
+                        id={`${idPrefix}-username`}
                         type="text"
-                        className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12"
+                        className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12 relative z-10 pointer-events-auto"
                         placeholder="Nome de usuário"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         autoComplete="username"
                         required
                     />
-                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor="username">
+                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75 z-0" htmlFor={`${idPrefix}-username`}>
                         Nome de usuário
                     </label>
                 </div>
 
-                <div className="relative">
+                <div className="relative z-0">
                     <input
-                        id="password"
+                        id={`${idPrefix}-password`}
                         type={showPassword ? "text" : "password"}
-                        className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12 pr-10"
+                        className="block w-full border-b-2 border-gray-200 bg-transparent px-0 pt-4 pb-1 text-sm sm:text-base text-gray-900 focus:border-primary focus:outline-none peer placeholder-transparent h-11 sm:h-12 pr-10 relative z-10 pointer-events-auto"
                         placeholder="Senha"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                     />
-                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75" htmlFor="password">
+                    <label className="absolute left-0 top-4 origin-[0] text-gray-500 text-sm sm:text-base duration-200 pointer-events-none peer-focus:-translate-y-4 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-4 peer-[:not(:placeholder-shown)]:scale-75 z-0" htmlFor={`${idPrefix}-password`}>
                         Senha
                     </label>
                     <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-0 top-4 text-gray-400 hover:text-primary transition-colors focus:outline-none"
+                        className="absolute right-0 top-4 text-gray-400 hover:text-primary transition-colors focus:outline-none z-20"
                     >
                         <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
                             {showPassword ? 'visibility' : 'visibility_off'}
@@ -114,10 +115,15 @@ export default function LoginPage() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className={`flex w-full items-center justify-center rounded-full bg-primary hover:bg-primary-hover py-3 sm:py-3.5 transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 mt-2 ${loading ? 'opacity-80 cursor-wait' : ''}`}
+                    className={`flex w-full items-center justify-center rounded-full bg-primary hover:bg-primary-hover py-3 sm:py-3.5 transition-all shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 mt-2 ${loading ? 'opacity-80 cursor-wait' : ''} relative z-20`}
                 >
-                    <span className="text-sm sm:text-base font-bold text-white">{loading ? 'Acessando...' : 'Acessar com credenciais'}</span>
+                    <span className="text-sm sm:text-base font-bold text-white">{loading ? 'Acessando...' : 'Acessar'}</span>
                 </button>
+
+                {/* Clarification Box */}
+                <div className="bg-blue-50/50 border border-blue-100 rounded-lg p-3 text-xs text-blue-800/80 leading-relaxed">
+                    <p><strong>Nota:</strong> Para acessar com sua conta <strong>Google</strong> (mesma senha do email), utilize o botão "Entrar com Google" no topo.</p>
+                </div>
             </form>
 
             <div className="text-center">
@@ -167,7 +173,7 @@ export default function LoginPage() {
                         <h1 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">Bem-vindo</h1>
                         <p className="text-gray-500 text-xs sm:text-sm">Entre com sua conta Google para acessar.</p>
                     </div>
-                    <FormContent />
+                    {renderFormContent('mobile')}
                 </div>
             </div>
 
@@ -206,7 +212,7 @@ export default function LoginPage() {
                             <h1 className="text-3xl font-bold text-text-main leading-tight">Bem-vindo</h1>
                             <p className="text-text-secondary">Entre com sua conta Google para acessar.</p>
                         </div>
-                        <FormContent />
+                        {renderFormContent('desktop')}
                     </div>
                 </div>
             </div>
