@@ -2,30 +2,30 @@
 FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 
-# Copia arquivos de configuração do Maven
-COPY pom.xml .
+# Copia apenas os arquivos necessários primeiro (melhor cache)
+COPY pom.xml ./
 COPY .mvn .mvn
-COPY mvnw .
-COPY mvnw.cmd .
+COPY mvnw ./
+COPY mvnw.cmd ./
 
-# Baixa dependências
-RUN mvn dependency:go-offline -B
+# Baixa dependências (cache)
+RUN mvn -B dependency:go-offline
 
-# Copia código fonte
+# Copia o restante do código
 COPY src ./src
 
 # Build da aplicação
-RUN mvn clean package -DskipTests
+RUN mvn -B clean package -DskipTests
 
-# Etapa 2: Imagem runtime
+# Etapa 2: Runtime
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Copia o JAR construído
 COPY --from=build /app/target/*.jar app.jar
 
-# Expõe a porta da aplicação
-EXPOSE 8081
+# Render/containers normalmente esperam 8080
+EXPOSE 8080
 
-# Comando para iniciar a aplicação
+# Inicia a aplicação
 ENTRYPOINT ["java", "-jar", "app.jar"]
