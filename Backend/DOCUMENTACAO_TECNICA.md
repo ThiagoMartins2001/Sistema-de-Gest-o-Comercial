@@ -24,7 +24,7 @@ Este é um **Sistema de Gestão de Vendas e Estoque** desenvolvido para:
 - **Spring Security**: 6.x
 - **Spring Data JPA**: 3.x
 - **Hibernate**: 6.x
-- **MySQL**: 8.0
+- **PostgreSQL**: 17
 - **Maven**: 3.x
 - **JWT**: 0.12.5
 - **Lombok**: 1.18.x
@@ -116,7 +116,7 @@ src/main/java/CodingTechnology/SistemaDeGestao/
                               │
 ┌─────────────────────────────┼───────────────────────────────────┐
 │                         Banco de Dados                           │
-│                     MySQL 8.0 (via Docker)                       │
+│                   PostgreSQL 17 (via Docker)                     │
 └──────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────┐
@@ -472,7 +472,7 @@ Quantidade Necessária = Quantidade Necessária Original × Fator de Proporção
 ### Tabela `users`
 ```sql
 CREATE TABLE users (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGSERIAL PRIMARY KEY,
     username VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role VARCHAR(255) NOT NULL
@@ -500,8 +500,8 @@ CREATE TABLE receitas (
     nome VARCHAR(255) NOT NULL,
     descricao TEXT,
     quantidade_padrao_produzida INT,
-    data_criacao DATETIME NOT NULL,
-    data_atualizacao DATETIME
+    data_criacao TIMESTAMP NOT NULL,
+    data_atualizacao TIMESTAMP
 );
 ```
 
@@ -524,7 +524,7 @@ CREATE TABLE producoes (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     receita_id BIGINT NOT NULL,
     quantidade_produzida INT NOT NULL,
-    data_producao DATETIME NOT NULL,
+    data_producao TIMESTAMP NOT NULL,
     observacoes TEXT,
     estoque_descontado BOOLEAN NOT NULL DEFAULT FALSE,
     FOREIGN KEY (receita_id) REFERENCES receitas(id)
@@ -599,16 +599,16 @@ application.security.jwt.expiration=86400000  # 24 horas
 # Servidor
 server.port=8081
 
-# MySQL
-spring.datasource.url=jdbc:mysql://localhost:2311/erp_database?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+# PostgreSQL
+spring.datasource.url=jdbc:postgresql://localhost:2311/erp_database
 spring.datasource.username=admin
 spring.datasource.password=sua_senha_aqui
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.datasource.driver-class-name=org.postgresql.Driver
 
 # JPA/Hibernate
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
-spring.jpa.database-platform=org.hibernate.dialect.MySQL8Dialect
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
 
 # JWT
 application.security.jwt.secret-key=REMOVED_JWT_SECRET
@@ -624,17 +624,16 @@ version: '3.8'
 
 services:
   db:
-    image: mysql:8.0
+    image: postgres:17
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: Mudar123
-      MYSQL_DATABASE: erp_database
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: admin
+      POSTGRES_DB: erp_database
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: sua_senha_aqui
     ports:
-      - "2311:3306"
+      - "2311:5432"
     volumes:
-      - ./data:/var/lib/mysql
+      - ./data:/var/lib/postgresql/data
 ```
 
 ## Fluxos de Negócio

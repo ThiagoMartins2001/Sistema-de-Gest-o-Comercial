@@ -1,24 +1,23 @@
 version: '3.8'
 
 services:
-  # MySQL Database
+  # PostgreSQL Database
   db:
-    image: mysql:8.0
-    container_name: erp-mysql
+    image: postgres:17
+    container_name: erp-postgres
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: Mudar123
-      MYSQL_DATABASE: erp_database
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: admin
+      POSTGRES_DB: erp_database
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: sua_senha_aqui
     ports:
-      - "2311:3306"
+      - "2311:5432"
     volumes:
-      - ./data:/var/lib/mysql
+      - ./data:/var/lib/postgresql/data
     networks:
       - erp-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD-SHELL", "pg_isready -U admin -d erp_database"]
       timeout: 20s
       retries: 10
 
@@ -32,7 +31,7 @@ services:
     ports:
       - "8081:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/erp_database?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/erp_database
       SPRING_DATASOURCE_USERNAME: admin
       SPRING_DATASOURCE_PASSWORD: sua_senha_aqui
     depends_on:
