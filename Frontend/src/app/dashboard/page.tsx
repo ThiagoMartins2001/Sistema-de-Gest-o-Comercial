@@ -38,7 +38,7 @@ export default function DashboardPage() {
                 const userDetails = await authService.getMe();
                 setIsAdmin(userDetails.authorities?.includes('ROLE_ADMIN') || false);
             } catch (error) {
-                console.error("Failed to load dashboard data", error);
+                // console.error("Failed to load dashboard data", error);
             } finally {
                 setLoading(false);
             }

@@ -29,7 +29,7 @@ export default function LoginPage() {
                 setError('Falha no login: Token não recebido.');
             }
         } catch (err: any) {
-            console.error(err);
+            // Error managed
             setError('Credenciais inválidas ou erro no servidor.');
         } finally {
             setLoading(false);

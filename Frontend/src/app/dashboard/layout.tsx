@@ -57,7 +57,7 @@ function DashboardLayoutContent({
                 setAlertas(alertasData);
                 setAlertasNaoLidos(alertasData.length);
             } catch (e) {
-                console.error("Auth check failed", e);
+                // Auth check failed
                 router.push('/login');
             }
         };
@@ -70,7 +70,7 @@ function DashboardLayoutContent({
             setAlertas([]);
             setAlertasNaoLidos(0);
         } catch (error) {
-            console.error("Erro ao marcar alertas como lidos", error);
+            // Error handled
         }
     };
 

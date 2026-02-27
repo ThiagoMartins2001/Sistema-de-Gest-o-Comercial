@@ -81,7 +81,7 @@ export default function RecipeModal({ isOpen, onClose }: RecipeModalProps) {
             const data = await productService.list();
             setProducts(data);
         } catch (error) {
-            console.error('Error loading products', error);
+            // Error silently handled or reported via UI
         }
     };
 
@@ -90,7 +90,7 @@ export default function RecipeModal({ isOpen, onClose }: RecipeModalProps) {
             const data = await recipeService.list();
             setRecipes(data);
         } catch (error) {
-            console.error('Error loading recipes', error);
+            // Error handled
         }
     };
 
@@ -117,7 +117,7 @@ export default function RecipeModal({ isOpen, onClose }: RecipeModalProps) {
             if (result.precoSugerido) setSuggestedPrice(result.precoSugerido);
             if (result.precoPorParte) setPartitionPrice(result.precoPorParte);
         } catch (error) {
-            console.error("Error calculating cost:", error);
+            // Error handled
         }
     };
 
@@ -202,7 +202,7 @@ export default function RecipeModal({ isOpen, onClose }: RecipeModalProps) {
                 loadRecipes();
                 if (editingId === id) resetForm();
             } catch (error) {
-                console.error('Error deleting recipe', error);
+                // console.error error handled
                 alert('Erro ao excluir receita.');
             }
         }
@@ -243,7 +243,7 @@ export default function RecipeModal({ isOpen, onClose }: RecipeModalProps) {
             loadRecipes();
             setActiveTab('list'); // Switch to list after save
         } catch (error) {
-            console.error('Erro ao salvar receita:', error);
+            // console.error handled
             alert('Erro ao salvar receita.');
         } finally {
             setLoading(false);

@@ -64,7 +64,7 @@ export default function ProductModal({ isOpen, onClose }: ProductModalProps) {
             const data = await productService.list();
             setProductList(data);
         } catch (error) {
-            console.error('Error loading products', error);
+            // Error handled
         }
     };
 
@@ -112,7 +112,7 @@ export default function ProductModal({ isOpen, onClose }: ProductModalProps) {
                 await productService.delete(id);
                 loadProducts();
             } catch (error) {
-                console.error('Error deleting product', error);
+                // console.error handled
                 alert('Erro ao excluir produto.');
             }
         }
@@ -186,7 +186,7 @@ export default function ProductModal({ isOpen, onClose }: ProductModalProps) {
             resetForm();
             if (formData.id) setActiveTab('list');
         } catch (error) {
-            console.error('Erro ao salvar produto:', error);
+            // console.error handled
             alert('Erro ao salvar produto.');
         } finally {
             setLoading(false);

@@ -20,7 +20,6 @@ export default function RegisterPage() {
 
     const handleRegister = (e: React.FormEvent) => {
         e.preventDefault();
-        console.log('Register data:', formData);
         alert('Funcionalidade de cadastro em desenvolvimento. (Frontend Only)');
     };
 

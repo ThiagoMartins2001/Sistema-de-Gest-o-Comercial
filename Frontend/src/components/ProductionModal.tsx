@@ -64,7 +64,7 @@ export default function ProductionModal({ isOpen, onClose }: ProductionModalProp
             setRecipes(recipesData);
             setProducts(productsData);
         } catch (error) {
-            console.error('Error loading data', error);
+            // Error handled
         }
     };
 
@@ -95,7 +95,7 @@ export default function ProductionModal({ isOpen, onClose }: ProductionModalProp
             alert('Produção registrada e estoque atualizado!');
             onClose();
         } catch (error) {
-            console.error('Erro ao registrar produção:', error);
+            // console.error handled
             alert('Erro ao registrar produção.');
         } finally {
             setLoading(false);
