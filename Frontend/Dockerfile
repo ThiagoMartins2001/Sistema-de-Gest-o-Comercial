@@ -29,6 +29,12 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Increase memory for build
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 
+# Next.js inlines NEXT_PUBLIC_* vars at build time, so they must be set here
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_BACKEND_URL
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ENV NEXT_PUBLIC_BACKEND_URL=${NEXT_PUBLIC_BACKEND_URL}
+
 RUN npm run build
 
 # Production image, copy all the files and run next
