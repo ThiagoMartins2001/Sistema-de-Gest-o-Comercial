@@ -6,10 +6,12 @@ services:
     image: postgres:17
     container_name: erp-postgres
     restart: always
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: erp_database
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: sua_senha_aqui
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "2311:5432"
     volumes:
@@ -17,7 +19,7 @@ services:
     networks:
       - erp-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d erp_database"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       timeout: 20s
       retries: 10
 
@@ -30,16 +32,18 @@ services:
     restart: always
     ports:
       - "8081:8080"
+    env_file:
+      - .env
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/erp_database
-      SPRING_DATASOURCE_USERNAME: admin
-      SPRING_DATASOURCE_PASSWORD: sua_senha_aqui
-      APPLICATION_SECURITY_JWT_SECRET_KEY: REMOVED_JWT_SECRET
-      APPLICATION_SECURITY_JWT_EXPIRATION: 86400000
-      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID: REMOVED_GOOGLE_CLIENT_ID
-      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET: REMOVED_GOOGLE_CLIENT_SECRET
-      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_SCOPE: openid,profile,email
-      APP_FRONTEND_URL: http://localhost:3000
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      APPLICATION_SECURITY_JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      APPLICATION_SECURITY_JWT_EXPIRATION: ${JWT_EXPIRATION}
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_SCOPE: ${GOOGLE_SCOPE}
+      APP_FRONTEND_URL: ${FRONTEND_URL}
     depends_on:
       db:
         condition: service_healthy
