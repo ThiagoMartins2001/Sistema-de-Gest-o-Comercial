@@ -31,7 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
-application.properties
 
 ### Database Files ###
 data/
