@@ -1,8 +1,10 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
 
+const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081/api';
+
 const api = axios.create({
-    baseURL: 'http://localhost:8081/api', // Use localhost for browser-side requests
+    baseURL,
     headers: {
         'Content-Type': 'application/json',
     },
