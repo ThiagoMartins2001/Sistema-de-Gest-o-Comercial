@@ -143,14 +143,13 @@ function DashboardLayoutContent({
                             {isAdmin && (
                                 <>
                                     <p className="px-4 text-xs font-semibold text-white/30 uppercase tracking-wider mt-4 mb-2">Administração</p>
-                                    <Link
-                                        href="/dashboard/users"
+                                    <button
                                         onClick={() => setIsMobileSidebarOpen(false)}
-                                        className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all"
+                                        className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
                                     >
                                         <span className="material-symbols-outlined">group</span>
                                         <span className="font-medium">Usuários</span>
-                                    </Link>
+                                    </button>
                                 </>
                             )}
                         </nav>
@@ -224,10 +223,10 @@ function DashboardLayoutContent({
                     {isAdmin && (
                         <>
                             <p className="px-4 text-xs font-semibold text-white/30 uppercase tracking-wider mt-4 mb-2">Administração</p>
-                            <Link href="/dashboard/users" className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all">
+                            <button className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left">
                                 <span className="material-symbols-outlined">group</span>
                                 <span className="font-medium">Usuários</span>
-                            </Link>
+                            </button>
                         </>
                     )}
                 </nav>

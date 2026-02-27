@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+
 import { useEffect, useState } from 'react';
 import { dashboardService, DashboardStats } from '@/services/dashboard.service';
 import { authService } from '@/services/auth';
@@ -56,7 +56,7 @@ export default function DashboardPage() {
             title: t.dashboard.modules.products.title,
             description: t.dashboard.modules.products.description,
             icon: "inventory_2",
-            href: "/dashboard/products",
+            action: openProductModal,
             color: "text-blue-600 dark:text-blue-400",
             bg: "bg-blue-50 dark:bg-blue-900/20",
             count: `${stats.totalProducts} ${t.dashboard.modules.products.unit}`,
@@ -66,7 +66,7 @@ export default function DashboardPage() {
             title: t.dashboard.modules.recipes.title,
             description: t.dashboard.modules.recipes.description,
             icon: "menu_book",
-            href: "/dashboard/recipes",
+            action: openRecipeModal,
             color: "text-amber-600 dark:text-amber-400",
             bg: "bg-amber-50 dark:bg-amber-900/20",
             count: `${stats.totalRecipes} ${t.dashboard.modules.recipes.unit}`
@@ -75,7 +75,7 @@ export default function DashboardPage() {
             title: t.dashboard.modules.production.title,
             description: t.dashboard.modules.production.description,
             icon: "precision_manufacturing",
-            href: "/dashboard/production",
+            action: openProductionModal,
             color: "text-emerald-600 dark:text-emerald-400",
             bg: "bg-emerald-50 dark:bg-emerald-900/20",
             count: `${stats.totalProductions} ${t.dashboard.modules.production.unit}`
@@ -85,7 +85,7 @@ export default function DashboardPage() {
             title: t.dashboard.modules.users.title,
             description: t.dashboard.modules.users.description,
             icon: "group",
-            href: "/dashboard/users",
+            action: undefined,
             color: "text-purple-600 dark:text-purple-400",
             bg: "bg-purple-50 dark:bg-purple-900/20",
             count: `${stats.totalUsers} ${t.dashboard.modules.users.unit}`
@@ -121,10 +121,10 @@ export default function DashboardPage() {
                 {/* Top Cards - Módulos Principais (Estilo Referência) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {managementModules.map((module) => (
-                        <Link
+                        <button
                             key={module.title}
-                            href={module.href}
-                            className="bg-surface-white p-6 rounded-3xl border border-white shadow-sm hover:shadow-lg transition-all duration-300 group relative overflow-hidden"
+                            onClick={module.action}
+                            className="bg-surface-white p-6 rounded-3xl border border-white shadow-sm hover:shadow-lg transition-all duration-300 group relative overflow-hidden text-left cursor-pointer"
                         >
                             <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${module.bg} opacity-20 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110`}></div>
 
@@ -144,7 +144,7 @@ export default function DashboardPage() {
                                     {module.subtext && <p className="text-xs text-text-secondary mt-1 opacity-70">{module.subtext}</p>}
                                 </div>
                             </div>
-                        </Link>
+                        </button>
                     ))}
                 </div>
 
