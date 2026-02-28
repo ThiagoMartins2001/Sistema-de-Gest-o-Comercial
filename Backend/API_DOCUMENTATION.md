@@ -387,7 +387,7 @@ fetch('/api/users/listAll', {
 ```
 
 ### Configuração JWT Atual
-- **Chave Secreta**: `REMOVED_JWT_SECRET`
+- **Chave Secreta**: Definida via variável de ambiente `JWT_SECRET_KEY`
 - **Expiração**: 24 horas (86400000 ms)
 - **Algoritmo**: HMAC-SHA256
 - **Claims**: Username, roles, issued at, expiration

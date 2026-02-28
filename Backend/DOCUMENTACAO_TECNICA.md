@@ -561,7 +561,7 @@ CREATE TABLE producoes (
 
 ### Configuração
 ```properties
-application.security.jwt.secret-key=REMOVED_JWT_SECRET
+application.security.jwt.secret-key=${JWT_SECRET_KEY}  # Definida via variável de ambiente
 application.security.jwt.expiration=86400000  # 24 horas
 ```
 
@@ -611,7 +611,7 @@ spring.jpa.show-sql=true
 spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
 
 # JWT
-application.security.jwt.secret-key=REMOVED_JWT_SECRET
+application.security.jwt.secret-key=${JWT_SECRET_KEY}  # Definida via variável de ambiente
 application.security.jwt.expiration=86400000
 
 # Logging
