@@ -44,6 +44,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       GOOGLE_SCOPE: ${GOOGLE_SCOPE}
       FRONTEND_URL: ${FRONTEND_URL}
+      BACKEND_URL: ${BACKEND_URL}
     depends_on:
       db:
         condition: service_healthy
