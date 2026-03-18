@@ -5,12 +5,11 @@ import { useEffect, useState } from 'react';
 import { dashboardService, DashboardStats } from '@/services/dashboard.service';
 import { authService } from '@/services/auth';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useModal } from '@/contexts/ModalContext';
+import Link from 'next/link';
 import MobileDashboard from '@/components/dashboard/MobileDashboard';
 
 export default function DashboardPage() {
     const { t } = useLanguage();
-    const { openProductModal, openRecipeModal, openProductionModal } = useModal();
     const [stats, setStats] = useState<DashboardStats>({
         totalProducts: 0,
         totalStockValue: 0,
@@ -56,7 +55,7 @@ export default function DashboardPage() {
             title: t.dashboard.modules.products.title,
             description: t.dashboard.modules.products.description,
             icon: "inventory_2",
-            action: openProductModal,
+            href: "/dashboard/products",
             color: "text-blue-600 dark:text-blue-400",
             bg: "bg-blue-50 dark:bg-blue-900/20",
             count: `${stats.totalProducts} ${t.dashboard.modules.products.unit}`,
@@ -66,7 +65,7 @@ export default function DashboardPage() {
             title: t.dashboard.modules.recipes.title,
             description: t.dashboard.modules.recipes.description,
             icon: "menu_book",
-            action: openRecipeModal,
+            href: "/dashboard/recipes",
             color: "text-amber-600 dark:text-amber-400",
             bg: "bg-amber-50 dark:bg-amber-900/20",
             count: `${stats.totalRecipes} ${t.dashboard.modules.recipes.unit}`
@@ -75,21 +74,11 @@ export default function DashboardPage() {
             title: t.dashboard.modules.production.title,
             description: t.dashboard.modules.production.description,
             icon: "precision_manufacturing",
-            action: openProductionModal,
+            href: "/dashboard/productions",
             color: "text-emerald-600 dark:text-emerald-400",
             bg: "bg-emerald-50 dark:bg-emerald-900/20",
             count: `${stats.totalProductions} ${t.dashboard.modules.production.unit}`
         },
-        // Only show Users card if Admin
-        ...(isAdmin ? [{
-            title: t.dashboard.modules.users.title,
-            description: t.dashboard.modules.users.description,
-            icon: "group",
-            action: undefined,
-            color: "text-purple-600 dark:text-purple-400",
-            bg: "bg-purple-50 dark:bg-purple-900/20",
-            count: `${stats.totalUsers} ${t.dashboard.modules.users.unit}`
-        }] : [])
     ];
 
     if (loading) {
@@ -112,145 +101,118 @@ export default function DashboardPage() {
 
             {/* Desktop View */}
             <div className="hidden md:flex flex-col gap-8 max-w-[1400px]">
-                {/* Cabeçalho da Página */}
-                <div>
-                    <h1 className="text-3xl font-bold text-text-main">{t.dashboard.title}</h1>
-                    <p className="text-text-secondary mt-1">{t.dashboard.subtitle}</p>
-                </div>
-
-                {/* Top Cards - Módulos Principais (Estilo Referência) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {managementModules.map((module) => (
-                        <button
-                            key={module.title}
-                            onClick={module.action}
-                            className="bg-surface-white p-6 rounded-3xl border border-white shadow-sm hover:shadow-lg transition-all duration-300 group relative overflow-hidden text-left cursor-pointer"
-                        >
-                            <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${module.bg} opacity-20 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110`}></div>
-
-                            <div className="flex flex-col h-full justify-between gap-4 relative z-10">
-                                <div className="flex justify-between items-start">
-                                    <div className={`p-3 rounded-2xl ${module.bg} ${module.color}`}>
-                                        <span className="material-symbols-outlined text-2xl">{module.icon}</span>
-                                    </div>
-                                    <span className={`text-xs font-bold px-2 py-1 rounded-full ${module.bg} ${module.color} opacity-80`}>
-                                        +12%
-                                    </span>
-                                </div>
-
-                                <div>
-                                    <h3 className="text-text-secondary font-medium text-sm mb-1">{module.title}</h3>
-                                    <div className="text-2xl font-bold text-text-main">{module.count ? module.count.split(' ')[0] : '0'}</div>
-                                    {module.subtext && <p className="text-xs text-text-secondary mt-1 opacity-70">{module.subtext}</p>}
-                                </div>
-                            </div>
-                        </button>
-                    ))}
-                </div>
-
-                {/* Seção Financeira e Gráfico (Simulado visualmente na referência com cards) */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8">
-                    {/* Coluna Principal: Gráfico de Vendas (Simulação Visual) + Resumo */}
-                    <div className="lg:col-span-2 bg-surface-white rounded-2xl md:rounded-3xl p-4 md:p-8 border border-white shadow-sm flex flex-col gap-4 md:gap-6">
-                        <div className="flex justify-between items-center">
-                            <h2 className="text-xl font-bold text-text-main">Performance Financeira</h2>
-                            <select className="bg-bg-light border-none rounded-lg text-sm text-text-secondary px-3 py-1 outline-none">
-                                <option>Este Mês</option>
-                                <option>Último Mês</option>
-                            </select>
-                        </div>
-
-                        {/* Simulação de Gráfico de Área (Placeholder elegante) */}
-                        <div className="h-48 md:h-64 w-full bg-gradient-to-b from-primary/5 to-transparent rounded-xl md:rounded-2xl border border-primary/10 relative overflow-hidden flex items-end p-0">
-                            <svg className="w-full h-full absolute bottom-0" preserveAspectRatio="none" viewBox="0 0 100 100">
-                                <path d="M0 100 V 70 Q 20 40 40 70 T 80 50 T 100 80 V 100 Z" fill="url(#grad1)" opacity="0.6" />
-                                <defs>
-                                    <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
-                                        <stop offset="0%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0.5 }} />
-                                        <stop offset="100%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0 }} />
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                            <div className="w-full h-full flex items-end justify-between px-3 md:px-6 pb-2 md:pb-4">
-                                {['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'].map((month, i) => (
-                                    <div key={month} className="flex flex-col items-center gap-2 group cursor-pointer">
-                                        <div
-                                            className="w-2 bg-primary/20 rounded-t-full transition-all group-hover:bg-primary group-hover:scale-y-110"
-                                            style={{ height: `${Math.random() * 60 + 20}%` }}
-                                        ></div>
-                                        <span className="text-xs text-text-secondary font-medium">{month}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                {/* Cabeçalho e Resumo de Patrimônio */}
+                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-surface-white p-8 rounded-[2.5rem] border border-white shadow-sm relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full -mr-32 -mt-32 blur-3xl"></div>
+                    <div className="relative z-10">
+                        <h1 className="text-3xl font-bold text-text-main">{t.dashboard.title}</h1>
+                        <p className="text-text-secondary mt-1">{t.dashboard.subtitle}</p>
                     </div>
 
-                    {/* Coluna Lateral: Cards Financeiros Detalhados */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4 md:gap-6">
-                        <div className="bg-primary text-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-lg relative overflow-hidden">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10 blur-2xl"></div>
-                            <div className="relative z-10">
-                                <div className="p-3 bg-white/20 rounded-xl w-fit mb-4 backdrop-blur-sm">
-                                    <span className="material-symbols-outlined text-white">payments</span>
-                                </div>
-                                <p className="text-white/80 text-sm font-medium mb-1">Lucro Estimado</p>
-                                <h3 className="text-2xl md:text-3xl font-bold">{formatCurrency(stats.lucroTotalEstimado)}</h3>
-                                <p className="text-xs text-white/60 mt-4">+25% vs mês anterior</p>
-                            </div>
+                    <div className="flex items-center gap-8 relative z-10 bg-background-light/50 p-4 rounded-3xl border border-white/50 backdrop-blur-sm">
+                        <div className="flex flex-col">
+                            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Patrimônio em Estoque</span>
+                            <span className="text-2xl font-bold text-primary">{formatCurrency(stats.totalStockValue)}</span>
                         </div>
-
-                        <div className="bg-surface-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-white shadow-sm flex flex-col justify-center gap-2">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2 bg-green-50 rounded-lg text-green-600">
-                                    <span className="material-symbols-outlined">trending_up</span>
-                                </div>
-                                <span className="text-text-secondary text-sm font-medium">Receita Total</span>
-                            </div>
-                            <h3 className="text-2xl font-bold text-text-main ml-1">{formatCurrency(stats.receitaTotalVendas)}</h3>
+                        <div className="w-px h-10 bg-border-light"></div>
+                        <div className="flex flex-col">
+                            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Lucro Estimado</span>
+                            <span className="text-2xl font-bold text-emerald-600">{formatCurrency(stats.lucroTotalEstimado)}</span>
                         </div>
-
-                        <div className="bg-surface-white p-4 md:p-6 rounded-2xl md:rounded-3xl border border-white shadow-sm flex flex-col justify-center gap-2">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2 bg-red-50 rounded-lg text-red-600">
-                                    <span className="material-symbols-outlined">trending_down</span>
+                        {stats.alertasNaoLidos > 0 && (
+                            <>
+                                <div className="w-px h-10 bg-border-light"></div>
+                                <div className="flex items-center gap-2 bg-red-50 px-4 py-2 rounded-2xl border border-red-100 animate-pulse">
+                                    <span className="material-symbols-outlined text-red-500">notifications_active</span>
+                                    <span className="text-sm font-bold text-red-600">{stats.alertasNaoLidos} Alertas</span>
                                 </div>
-                                <span className="text-text-secondary text-sm font-medium">Custos</span>
-                            </div>
-                            <h3 className="text-2xl font-bold text-text-main ml-1">{formatCurrency(stats.custoTotalProducoes)}</h3>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Quick Actions (Minimalista) */}
-                <div className="mt-2 md:mt-4">
-                    <h3 className="text-lg font-bold text-text-main mb-3 md:mb-4 px-1 md:px-2">Ações Rápidas</h3>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-                        <button onClick={openProductModal} className="flex flex-col items-center justify-center gap-2 md:gap-3 p-4 md:p-6 rounded-2xl md:rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group text-left w-full">
-                            <div className="p-3 bg-primary/10 rounded-full text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                                <span className="material-symbols-outlined">add_circle</span>
-                            </div>
-                            <span className="text-sm font-semibold text-text-main">{t.dashboard.quick_actions.new_product}</span>
-                        </button>
-                        <button onClick={openRecipeModal} className="flex flex-col items-center justify-center gap-2 md:gap-3 p-4 md:p-6 rounded-2xl md:rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group text-left w-full">
-                            <div className="p-3 bg-amber-100 rounded-full text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors">
-                                <span className="material-symbols-outlined">menu_book</span>
-                            </div>
-                            <span className="text-xs md:text-sm font-semibold text-text-main text-center">{t.dashboard.quick_actions.new_recipe}</span>
-                        </button>
-                        <button onClick={openProductionModal} className="flex flex-col items-center justify-center gap-2 md:gap-3 p-4 md:p-6 rounded-2xl md:rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group text-left w-full">
-                            <div className="p-3 bg-emerald-100 rounded-full text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
-                                <span className="material-symbols-outlined">factory</span>
-                            </div>
-                            <span className="text-xs md:text-sm font-semibold text-text-main text-center">{t.dashboard.quick_actions.start_production}</span>
-                        </button>
-                        {isAdmin && (
-                            <button className="flex flex-col items-center justify-center gap-2 md:gap-3 p-4 md:p-6 rounded-2xl md:rounded-3xl bg-surface-white border border-white shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group text-left w-full">
-                                <div className="p-3 bg-purple-100 rounded-full text-purple-600 group-hover:bg-purple-500 group-hover:text-white transition-colors">
-                                    <span className="material-symbols-outlined">person_add</span>
-                                </div>
-                                <span className="text-xs md:text-sm font-semibold text-text-main text-center">{t.dashboard.quick_actions.invite_user}</span>
-                            </button>
+                            </>
                         )}
+                    </div>
+                </div>
+
+                {/* Grid Principal */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Coluna da Esquerda: Módulos de Gestão (2/3) */}
+                    <div className="lg:col-span-2 flex flex-col gap-6">
+                        <h2 className="text-xl font-bold text-text-main px-2">Gestão Operacional</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {managementModules.map((module) => (
+                                <Link
+                                    key={module.title}
+                                    href={module.href}
+                                    className="bg-surface-white p-6 rounded-[2rem] border border-white shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group relative overflow-hidden flex flex-col justify-between min-h-[220px]"
+                                >
+                                    <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${module.bg} opacity-10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-125`}></div>
+                                    
+                                    <div className="relative z-10">
+                                        <div className={`p-4 rounded-2xl ${module.bg} ${module.color} w-fit mb-4 shadow-sm`}>
+                                            <span className="material-symbols-outlined text-2xl">{module.icon}</span>
+                                        </div>
+                                        <h3 className="text-text-main font-bold text-lg mb-1">{module.title}</h3>
+                                        <p className="text-xs text-text-secondary leading-relaxed opacity-80">{module.description}</p>
+                                    </div>
+
+                                    <div className="mt-6 flex items-end justify-between relative z-10">
+                                        <div>
+                                            <div className="text-2xl font-black text-text-main tracking-tight">{module.count ? module.count.split(' ')[0] : '0'}</div>
+                                            <div className="text-[10px] font-bold text-text-secondary uppercase tracking-widest">{module.count ? module.count.split(' ')[1] : ''}</div>
+                                        </div>
+                                        <div className={`p-2 rounded-xl ${module.bg} ${module.color} group-hover:scale-110 transition-transform`}>
+                                            <span className="material-symbols-outlined">arrow_forward</span>
+                                        </div>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Coluna da Direita: Detalhamento Financeiro (1/3) */}
+                    <div className="flex flex-col gap-6">
+                        <h2 className="text-xl font-bold text-text-main px-2">Fluxo Financeiro</h2>
+                        <div className="bg-surface-white rounded-[2rem] p-8 border border-white shadow-sm flex flex-col gap-6">
+                            <div className="flex flex-col gap-1">
+                                <span className="text-xs font-bold text-text-secondary uppercase tracking-widest">Resultado do Mês</span>
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-3xl font-black text-text-main">{formatCurrency(stats.receitaTotalVendas - stats.custoTotalProducoes)}</span>
+                                    <span className="text-xs font-bold text-emerald-500">+15%</span>
+                                </div>
+                            </div>
+
+                            <div className="h-px bg-border-light"></div>
+
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-center justify-between p-4 rounded-2xl bg-green-50/50 border border-green-100/50">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-green-100 rounded-lg text-green-600">
+                                            <span className="material-symbols-outlined text-sm">trending_up</span>
+                                        </div>
+                                        <span className="text-sm font-semibold text-text-secondary">Receita Bruta</span>
+                                    </div>
+                                    <span className="font-bold text-text-main">{formatCurrency(stats.receitaTotalVendas)}</span>
+                                </div>
+
+                                <div className="flex items-center justify-between p-4 rounded-2xl bg-red-50/50 border border-red-100/50">
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 bg-red-100 rounded-lg text-red-600">
+                                            <span className="material-symbols-outlined text-sm">trending_down</span>
+                                        </div>
+                                        <span className="text-sm font-semibold text-text-secondary">Custos Totais</span>
+                                    </div>
+                                    <span className="font-bold text-text-main">{formatCurrency(stats.custoTotalProducoes)}</span>
+                                </div>
+                            </div>
+
+                            <div className="mt-4 p-5 rounded-2xl bg-primary/5 border border-primary/10 flex items-center gap-4">
+                                <div className="p-3 bg-primary text-white rounded-xl">
+                                    <span className="material-symbols-outlined text-xl">analytics</span>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-bold text-text-secondary uppercase">Eficiência</p>
+                                    <p className="text-sm font-bold text-text-main">Operação em nível Ótimo</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

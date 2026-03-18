@@ -7,7 +7,7 @@ export interface Product {
     quantidadeInicial: number;
     quantidadeAtual?: number;
     precoCompra: number;
-    precoVenda: number;
+    precoVenda?: number;
     pesoPorUnidade?: number;
 }
 

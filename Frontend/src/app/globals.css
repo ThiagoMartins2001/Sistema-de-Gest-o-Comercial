@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f0f2f5;
+  --background: #cbd5e1;
   --foreground: #171717;
-  --bg-light: #ffffff;
+  --bg-light: #f1f5f9;
   --surface-white: #ffffff;
-  --border-light: #e5e7eb;
-  --text-main: #111827;
-  --text-secondary: #6b7280;
+  --border-light: #94a3b8;
+  --text-main: #0f172a;
+  --text-secondary: #475569;
   --inventory-bg: #0f0f0f;
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;

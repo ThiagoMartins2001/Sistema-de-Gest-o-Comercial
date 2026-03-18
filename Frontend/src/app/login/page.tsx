@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { authService } from '@/services/auth';
 import Cookies from 'js-cookie';
 import Link from 'next/link';
-import FloatingSettings from '@/components/FloatingSettings';
+
 
 export default function LoginPage() {
     const router = useRouter();
@@ -126,14 +126,7 @@ export default function LoginPage() {
                 </div>
             </form>
 
-            <div className="text-center">
-                <p className="text-xs sm:text-sm text-gray-500">
-                    Ainda não tem conta?
-                    <Link href="/register" className="font-bold text-primary hover:text-primary-hover transition-colors ml-1">
-                        Cadastre-se
-                    </Link>
-                </p>
-            </div>
+
         </>
     );
 
@@ -216,7 +209,7 @@ export default function LoginPage() {
                     </div>
                 </div>
             </div>
-            <FloatingSettings />
+
         </div>
     );
 }

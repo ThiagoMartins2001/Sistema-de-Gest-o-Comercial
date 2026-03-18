@@ -7,11 +7,6 @@ import { alertaService, Alerta } from '@/services/alerta.service';
 import { useRouter } from 'next/navigation';
 import { useTheme, themeOptions } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { ModalProvider, useModal } from '@/contexts/ModalContext';
-
-import ProductModal from '@/components/ProductModal';
-import RecipeModal from '@/components/RecipeModal';
-import ProductionModal from '@/components/ProductionModal';
 
 function DashboardLayoutContent({
     children,
@@ -26,13 +21,6 @@ function DashboardLayoutContent({
 
     // Mobile Sidebar State
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-
-    // Modal State from Context
-    const {
-        isProductModalOpen, closeProductModal, openProductModal,
-        isRecipeModalOpen, closeRecipeModal, openRecipeModal,
-        isProductionModalOpen, closeProductionModal, openProductionModal
-    } = useModal();
 
     // Estado para alertas/notificações
     const [alertas, setAlertas] = useState<Alerta[]>([]);
@@ -116,42 +104,35 @@ function DashboardLayoutContent({
                                 <span className="font-medium">Dashboard</span>
                             </Link>
 
-                            <button
-                                onClick={() => { openProductModal(); setIsMobileSidebarOpen(false); }}
+                            <Link
+                                href="/dashboard/products"
+                                onClick={() => setIsMobileSidebarOpen(false)}
                                 className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
                             >
                                 <span className="material-symbols-outlined">inventory_2</span>
                                 <span className="font-medium">Produtos</span>
-                            </button>
+                            </Link>
 
-                            <button
-                                onClick={() => { openRecipeModal(); setIsMobileSidebarOpen(false); }}
+                            <Link
+                                href="/dashboard/recipes"
+                                onClick={() => setIsMobileSidebarOpen(false)}
                                 className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
                             >
                                 <span className="material-symbols-outlined">menu_book</span>
                                 <span className="font-medium">Receitas</span>
-                            </button>
+                            </Link>
 
-                            <button
-                                onClick={() => { openProductionModal(); setIsMobileSidebarOpen(false); }}
+                            <Link
+                                href="/dashboard/productions"
+                                onClick={() => setIsMobileSidebarOpen(false)}
                                 className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
                             >
                                 <span className="material-symbols-outlined">precision_manufacturing</span>
                                 <span className="font-medium">Produção</span>
-                            </button>
+                            </Link>
 
-                            {isAdmin && (
-                                <>
-                                    <p className="px-4 text-xs font-semibold text-white/30 uppercase tracking-wider mt-4 mb-2">Administração</p>
-                                    <button
-                                        onClick={() => setIsMobileSidebarOpen(false)}
-                                        className="flex items-center gap-3 px-4 py-3.5 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left"
-                                    >
-                                        <span className="material-symbols-outlined">group</span>
-                                        <span className="font-medium">Usuários</span>
-                                    </button>
-                                </>
-                            )}
+                            {/* Remove Usuários button as it is not implemented */}
+
                         </nav>
 
                         <div className="p-4 border-t border-white/10">
@@ -205,30 +186,23 @@ function DashboardLayoutContent({
                         <span className="font-medium">Dashboard</span>
                     </Link>
 
-                    <button onClick={openProductModal} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                    <Link href="/dashboard/products" className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
                         <span className="material-symbols-outlined">inventory_2</span>
                         <span className="font-medium">Produtos</span>
-                    </button>
+                    </Link>
 
-                    <button onClick={openRecipeModal} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                    <Link href="/dashboard/recipes" className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
                         <span className="material-symbols-outlined">menu_book</span>
                         <span className="font-medium">Receitas</span>
-                    </button>
+                    </Link>
 
-                    <button onClick={openProductionModal} className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
+                    <Link href="/dashboard/productions" className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all group w-full text-left">
                         <span className="material-symbols-outlined">precision_manufacturing</span>
                         <span className="font-medium">Produção</span>
-                    </button>
+                    </Link>
 
-                    {isAdmin && (
-                        <>
-                            <p className="px-4 text-xs font-semibold text-white/30 uppercase tracking-wider mt-4 mb-2">Administração</p>
-                            <button className="flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-all w-full text-left">
-                                <span className="material-symbols-outlined">group</span>
-                                <span className="font-medium">Usuários</span>
-                            </button>
-                        </>
-                    )}
+                    {/* Remove Usuários button as it is not implemented */}
+
                 </nav>
 
                 <div className="p-4 mt-auto">
@@ -410,19 +384,12 @@ function DashboardLayoutContent({
                     {children}
                 </main>
             </div>
-
-            {/* Modals */}
-            <ProductModal isOpen={isProductModalOpen} onClose={closeProductModal} />
-            <RecipeModal isOpen={isRecipeModalOpen} onClose={closeRecipeModal} />
-            <ProductionModal isOpen={isProductionModalOpen} onClose={closeProductionModal} />
         </div>
     );
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     return (
-        <ModalProvider>
-            <DashboardLayoutContent>{children}</DashboardLayoutContent>
-        </ModalProvider>
+        <DashboardLayoutContent>{children}</DashboardLayoutContent>
     );
 }
