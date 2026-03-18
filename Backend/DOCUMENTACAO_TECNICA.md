@@ -37,7 +37,7 @@ src/main/java/CodingTechnology/SistemaDeGestao/
 ├── auth/                          # Módulo de autenticação
 │   ├── controller/
 │   │   └── AuthController.java
-│   ├── DTO/
+│   ├── model/dto/
 │   │   └── AuthRequest.java
 │   ├── security/
 │   │   └── JwtAuthFilter.java
@@ -46,16 +46,16 @@ src/main/java/CodingTechnology/SistemaDeGestao/
 ├── user/                          # Módulo de usuários
 │   ├── controller/
 │   │   └── UserController.java
-│   ├── model/entities/
+│   ├── model/entity/
 │   │   └── User.java
 │   ├── repository/
 │   │   └── UserRepository.java
 │   └── service/
 │       └── UserService.java
-├── Produtos/                      # Módulo de produtos/ingredientes
+├── produto/                      # Módulo de produtos/ingredientes
 │   ├── controller/
 │   │   └── ProductController.java
-│   ├── model/entities/
+│   ├── model/entity/
 │   │   └── Product.java
 │   ├── repository/
 │   │   └── ProductRepository.java
@@ -64,7 +64,7 @@ src/main/java/CodingTechnology/SistemaDeGestao/
 ├── receita/                       # Módulo de receitas
 │   ├── controller/
 │   │   └── ReceitaController.java
-│   ├── model/entities/
+│   ├── model/entity/
 │   │   ├── Receita.java
 │   │   └── IngredienteDaReceita.java
 │   ├── repository/
@@ -75,7 +75,7 @@ src/main/java/CodingTechnology/SistemaDeGestao/
 ├── producao/                      # Módulo de produção
 │   ├── controller/
 │   │   └── ProducaoController.java
-│   ├── model/entities/
+│   ├── model/entity/
 │   │   └── Producao.java
 │   ├── repository/
 │   │   └── ProducaoRepository.java
@@ -160,7 +160,7 @@ src/main/java/CodingTechnology/SistemaDeGestao/
 ### 2. Módulo de Usuários (user)
 
 #### User.java
-**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/user/model/entities/`
+**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/user/model/entity/`
 
 ```java
 @Entity
@@ -205,10 +205,10 @@ public class User implements UserDetails {
 - `POST /api/users/create`: Cria usuário (apenas ADMIN)
 - `DELETE /api/users/delete/{username}`: Remove usuário (apenas ADMIN)
 
-### 3. Módulo de Produtos (Produtos)
+### 3. Módulo de Produtos (produto)
 
 #### Product.java
-**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/Produtos/model/entities/`
+**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/produto/model/entity/`
 
 ```java
 @Entity
@@ -261,7 +261,7 @@ public class Product {
 ### 4. Módulo de Receitas (receita)
 
 #### Receita.java
-**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/receita/model/entities/`
+**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/receita/model/entity/`
 
 ```java
 @Entity
@@ -302,7 +302,7 @@ public class Receita {
 - Quantidade padrão produzida para cálculo de proporção
 
 #### IngredienteDaReceita.java
-**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/receita/model/entities/`
+**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/receita/model/entity/`
 
 ```java
 @Entity
@@ -367,7 +367,7 @@ public class IngredienteDaReceita {
 ### 5. Módulo de Produção (producao)
 
 #### Producao.java
-**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/producao/model/entities/`
+**Localização**: `src/main/java/CodingTechnology/SistemaDeGestao/producao/model/entity/`
 
 ```java
 @Entity

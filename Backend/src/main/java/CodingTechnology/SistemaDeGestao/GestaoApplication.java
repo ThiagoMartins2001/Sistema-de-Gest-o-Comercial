@@ -1,22 +1,21 @@
 package CodingTechnology.SistemaDeGestao;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import lombok.RequiredArgsConstructor;
 
-import CodingTechnology.SistemaDeGestao.user.model.entities.User;
-import CodingTechnology.SistemaDeGestao.user.repository.UserRepository;
+import CodingTechnology.SistemaDeGestao.model.entity.User;
+import CodingTechnology.SistemaDeGestao.repository.UserRepository;
 
 @SpringBootApplication
+@RequiredArgsConstructor
 public class GestaoApplication implements CommandLineRunner {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
     public static void main(String[] args) {
         SpringApplication.run(GestaoApplication.class, args);
@@ -24,14 +23,14 @@ public class GestaoApplication implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // Verifica se o usuário master já existe
+        // Verifica se o usuÃ¡rio master jÃ¡ existe
         if (userRepository.findByUsername("UserAdmin").isEmpty()) {
             User masterUser = new User();
             masterUser.setUsername("UserAdmin");
             masterUser.setPassword(passwordEncoder.encode("sua_senha_aqui")); // Defina uma senha forte aqui
             masterUser.setRole("ADMIN"); // Define o papel de administrador
             userRepository.save(masterUser);
-            System.out.println("Usuário master criado com sucesso!");
+            System.out.println("UsuÃ¡rio master criado com sucesso!");
         }
     }
 }

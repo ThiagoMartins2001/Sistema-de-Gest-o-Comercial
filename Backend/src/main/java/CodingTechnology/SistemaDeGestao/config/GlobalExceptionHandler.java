@@ -56,7 +56,7 @@ public class GlobalExceptionHandler {
         response.put("timestamp", LocalDateTime.now());
         response.put("status", HttpStatus.BAD_REQUEST.value());
         response.put("error", "Bad Request");
-        response.put("message", "Dados inválidos na requisição");
+        response.put("message", "Dados invÃ¡lidos na requisiÃ§Ã£o");
         return ResponseEntity.badRequest().body(response);
     }
 
@@ -84,7 +84,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGenericException(Exception ex) {
-        log.error("Exceção não tratada: {}", ex.getMessage(), ex);
+        log.error("ExceÃ§Ã£o nÃ£o tratada: {}", ex.getMessage(), ex);
         Map<String, Object> response = new HashMap<>();
         response.put("timestamp", LocalDateTime.now());
         response.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());

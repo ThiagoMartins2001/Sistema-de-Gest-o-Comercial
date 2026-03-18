@@ -18,9 +18,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import CodingTechnology.SistemaDeGestao.auth.security.JwtAuthFilter;
-import CodingTechnology.SistemaDeGestao.auth.security.OAuth2SuccessHandler;
-import CodingTechnology.SistemaDeGestao.user.repository.UserRepository;
+import CodingTechnology.SistemaDeGestao.security.JwtAuthFilter;
+import CodingTechnology.SistemaDeGestao.security.OAuth2SuccessHandler;
+import CodingTechnology.SistemaDeGestao.repository.UserRepository;
 
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -96,3 +96,4 @@ public class SecurityConfiguration {
         return new BCryptPasswordEncoder();
     }
 }
+

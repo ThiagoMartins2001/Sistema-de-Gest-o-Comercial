@@ -7,7 +7,7 @@ Este documento contém os detalhes técnicos, guias de instalação, configuraç
 ### Backend
 - **Java 21**, **Spring Boot 3.3.0**
 - **Spring Security**, **JWT**
-- **Spring Data JPA**, **MySQL 8.0**
+- **Spring Data JPA**, **PostgreSQL 17**
 - **Docker**, **Maven**, **Lombok**
 
 ### Frontend
@@ -23,11 +23,11 @@ O projeto agora é um **monorepo** contendo frontend e backend:
 
 ```
 SistemaDeGestao/
-├── SistemaDeGestao-Backend/       # Código Fonte da API (Spring Boot)
+├── Backend/       # Código Fonte da API (Spring Boot)
 │   ├── src/                       # Controllers, Services, Models
 │   ├── Dockerfile                 # Configuração de Build do Backend
 │   └── pom.xml                    # Dependências Maven
-├── SistemaDeGestao-Frontend/      # Código Fonte da Interface (Next.js)
+├── Frontend/      # Código Fonte da Interface (Next.js)
 │   ├── src/                       # Components, Pages, Hooks
 │   ├── Dockerfile                 # Configuração de Build do Frontend
 │   └── package.json               # Dependências NPM
@@ -40,7 +40,7 @@ SistemaDeGestao/
 src/main/java/CodingTechnology/SistemaDeGestao/
 ├── auth/                          # Autenticação e Segurança
 ├── user/                          # Gestão de Usuários
-├── Produtos/                      # Estoque e Ingredientes
+├── produto/                      # Estoque e Ingredientes
 ├── receita/                       # Engenharia de Cardápio
 ├── producao/                      # Controle de Produção
 ├── config/                        # Configurações (CORS, Swagger)
@@ -76,7 +76,7 @@ Se quiser rodar o Frontend localmente e o Backend no Docker (ou vice-versa):
 
 #### Frontend Local
 ```bash
-cd SistemaDeGestao-Frontend
+cd Frontend
 npm install
 npm run dev
 # Acesse http://localhost:3000
@@ -85,8 +85,8 @@ npm run dev
 
 #### Backend Local
 ```bash
-cd SistemaDeGestao-Backend
-# Certifique-se que o MySQL está rodando (via Docker ou local)
+cd Backend
+# Certifique-se que o PostgreSQL está rodando (via Docker ou local)
 mvn spring-boot:run
 ```
 
@@ -100,7 +100,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8081/api
 
 ### Configurações do Backend
 - **Porta API**: 8081
-- **Banco de Dados**: MySQL (Porta 2311 externa / 3306 interna)
+- **Banco de Dados**: PostgreSQL (Porta 2311 externa / 5432 interna)
 - **Segurança**: JWT com expiração de 24h
 - **CORS**: Habilitado para `http://localhost:3000`
 
