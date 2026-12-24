@@ -20,6 +20,9 @@ out/
 .env.test.local
 .env.production.local
 
+# Spring Boot local config (secrets)
+**/application.properties
+
 # Java/Maven
 target/
 *.class

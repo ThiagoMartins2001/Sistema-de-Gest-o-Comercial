@@ -1,0 +1,29 @@
+# Configurações do Servidor
+server.port=${PORT:8080}
+
+# Suporte a proxy reverso (Coolify/Traefik) - necessário para OAuth2 redirect_uri correto
+server.forward-headers-strategy=framework
+
+# Configurações do PostgreSQL
+spring.datasource.url=${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/erp_database}
+spring.datasource.username=${SPRING_DATASOURCE_USERNAME:seu_usuario}
+spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:sua_senha_aqui}
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+
+# Configurações JWT
+application.security.jwt.secret-key=${JWT_SECRET_KEY:sua_chave_jwt_aqui}
+application.security.jwt.expiration=${JWT_EXPIRATION:86400000}
+
+# Configurações OAuth2 Google
+spring.security.oauth2.client.registration.google.client-id=${GOOGLE_CLIENT_ID:seu_client_id}
+spring.security.oauth2.client.registration.google.client-secret=${GOOGLE_CLIENT_SECRET:seu_client_secret}
+spring.security.oauth2.client.registration.google.scope=${GOOGLE_SCOPE:openid,profile,email}
+spring.security.oauth2.client.registration.google.redirect-uri=${BACKEND_URL:http://localhost:8081}/login/oauth2/code/google
+
+# URL do Frontend para redirecionamento após login
+app.frontend.url=${FRONTEND_URL:http://localhost:3000}
+
+logging.level.org.springframework.security=DEBUG
