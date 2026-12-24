@@ -50,6 +50,9 @@ A forma mais rápida de subir o ambiente completo (Frontend + Backend + Banco de
 git clone <url-do-repositorio>
 cd SistemaDeGestao
 
+# Configure as variáveis de ambiente
+cp .env.example .env
+
 # Inicie os serviços (Build automático)
 docker compose up -d --build
 ```
@@ -66,8 +69,9 @@ Caso queira rodar o ambiente de desenvolvimento sem Docker (ou modo híbrido):
 
 ### Backend
 1. Navegue até `/Backend`.
-2. Configure o banco PostgreSQL no `application.properties`.
-3. Execute: `mvn spring-boot:run`.
+2. Copie `src/main/resources/application.properties.example` para `src/main/resources/application.properties`.
+3. Preencha as variáveis de ambiente ou os valores locais, incluindo `JWT_SECRET_KEY` e `APP_MASTER_PASSWORD`.
+4. Execute: `mvn spring-boot:run`.
 
 ### Frontend
 1. Navegue até `/Frontend`.
@@ -107,6 +111,7 @@ A API segue padrões RESTful. Abaixo os principais fluxos:
 - **Porta**: 8081
 - **JWT Expiração**: 24h
 - **CORS**: Habilitado para porta 3000
+- **Segredos**: defina `JWT_SECRET_KEY`, senha do banco e `APP_MASTER_PASSWORD` por variável de ambiente. Use `.env.example` e `application.properties.example` como modelo.
 
 ---
 

@@ -45,6 +45,8 @@ services:
       GOOGLE_SCOPE: ${GOOGLE_SCOPE}
       FRONTEND_URL: ${FRONTEND_URL}
       BACKEND_URL: ${BACKEND_URL}
+      APP_MASTER_USERNAME: ${APP_MASTER_USERNAME}
+      APP_MASTER_PASSWORD: ${APP_MASTER_PASSWORD}
     depends_on:
       db:
         condition: service_healthy

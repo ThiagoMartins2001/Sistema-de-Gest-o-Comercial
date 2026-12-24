@@ -19,6 +19,9 @@ out/
 .env.development.local
 .env.test.local
 .env.production.local
+**/.env
+!**/.env.example
+!.env.example
 
 # Spring Boot local config (secrets)
 **/application.properties

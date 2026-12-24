@@ -26,4 +26,8 @@ spring.security.oauth2.client.registration.google.redirect-uri=${BACKEND_URL:htt
 # URL do Frontend para redirecionamento após login
 app.frontend.url=${FRONTEND_URL:http://localhost:3000}
 
+# Usuário administrador inicial (criado apenas se a senha estiver definida)
+app.master.username=${APP_MASTER_USERNAME:UserAdmin}
+app.master.password=${APP_MASTER_PASSWORD:}
+
 logging.level.org.springframework.security=DEBUG
