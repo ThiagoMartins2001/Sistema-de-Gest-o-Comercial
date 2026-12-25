@@ -21,19 +21,23 @@ O **Sistema de Gestão de Vendas e Estoque** é uma solução robusta para o con
 
 ## 🛠️ Tecnologias e Arquitetura
 
-O sistema é um **Monorepo** moderno utilizando uma arquitetura de microsserviços simplificada via Docker.
+O sistema é um **monorepo full stack**: backend Spring Boot, frontend Next.js e banco PostgreSQL, orquestrados via Docker Compose.
 
 ### Backend (Java & Spring)
+- **Linguagem**: Java 21
 - **Framework**: Spring Boot 3.3.0
-- **Segurança**: Spring Security & JWT (0.12.5)
+- **Segurança**: Spring Security com JWT (0.12.5) e OAuth2 Google
 - **Dados**: Spring Data JPA & PostgreSQL 17
-- **Auxiliares**: Lombok, Jackson, Maven
+- **Build**: Maven
+- **Auxiliares**: Lombok
 
 ### Frontend (TypeScript & Next.js)
-- **Framework**: Next.js 14 (App Router)
-- **Estilização**: Tailwind CSS (Premium Dark Theme)
+- **Framework**: Next.js 16 (App Router)
+- **UI**: React 19
+- **Linguagem**: TypeScript
+- **Estilização**: Tailwind CSS 4
+- **Gráficos**: Recharts
 - **Comunicação**: Axios
-- **Interface**: Material Symbols & Lucide React
 
 ---
 
@@ -47,8 +51,8 @@ A forma mais rápida de subir o ambiente completo (Frontend + Backend + Banco de
 ### 2. Passo a Passo
 ```bash
 # Clone o repositório
-git clone <url-do-repositorio>
-cd SistemaDeGestao
+git clone https://github.com/ThiagoMartins2001/Sistema-de-Gest-o-Comercial.git
+cd Sistema-de-Gest-o-Comercial
 
 # Configure as variáveis de ambiente
 cp .env.example .env
